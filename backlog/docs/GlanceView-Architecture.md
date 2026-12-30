@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-30T23:21:00Z'
+updated_date: '2026-12-30T23:34:49Z'
 labels:
   - architecture
   - spec
@@ -24,6 +24,7 @@ GlanceView/
 ├── .github/workflows/ci.yml    # build, tests, import and size checks
 ├── backlog/                    # PRD, Architecture, Build Guide, decisions, milestones, tasks, drafts
 ├── scripts/
+│   ├── make-fixtures.py            # regenerates tests/data (Python + Pillow, not needed for a build)
 │   └── measure-startup.ps1         # T_window / T_image, median of 20 launches
 ├── src/
 │   ├── core/                   # glanceview_core static library (TDD via CTest)
@@ -36,7 +37,8 @@ GlanceView/
 │   │   ├── command_map.h / .cpp        # virtual key + modifiers → command
 │   │   ├── window_geometry.h / .cpp    # initial windowed size, moving a lost window back
 │   │   ├── image_data.h                # decoded 32bppPBGRA buffer + original size, format, reduced flag
-│   │   ├── wic_loader.h / .cpp         # WIC decoding to a requested size + EXIF orientation
+│   │   ├── orientation.h / .cpp        # pixel mapping for EXIF orientations 1–8
+│   │   ├── wic_loader.h / .cpp         # decodeImage: WIC decoding to a requested size, typed errors
 │   │   └── decode_worker.h / .cpp      # one worker thread, generation numbers, result callback
 │   ├── ui/                     # thin Win32 + Direct2D + DirectWrite shell (GlanceView.exe)
 │   │   ├── main.cpp                    # wWinMain, startup order
@@ -52,7 +54,7 @@ GlanceView/
     ├── test_runner.h, test_main.cpp    # minimal test registry, --run <name>
     ├── test_*.cpp                      # one file per core module
     └── data/                           # EXIF orientations 1–8, corrupt JPEG, PNG with alpha, GIF with a
-                                        # partial first frame, Cyrillic file name
+                                        # partial first frame, two-size icon, Cyrillic file name
 ```
 
 The manifest contains nothing else: UTF-8 code page and common controls v6 are not needed, because only wide-character APIs are used and v6 would load another DLL. MinGW does not embed a manifest by itself, so `glanceview.rc` must include it (`1 24 "app.manifest"`).
@@ -139,7 +141,7 @@ Window 1920×1080, `ZoomFactor=3`, `UpscaleSmallImages=0`.
 | 12 | any | navigation command while holding | ignored |
 
 ## 5. Error Handling & Resilience (`decision-7`)
-- **Decode failure:** `WicLoader` returns a typed error; the renderer shows `Cannot open: <filename>` on the background; navigation and `Esc` keep working. Out of memory is handled the same way.
+- **Decode failure:** `decodeImage` returns a typed error; the renderer shows `Cannot open: <filename>` on the background; navigation and `Esc` keep working. Out of memory is handled the same way.
 - **No images:** the renderer shows `No images — Esc to exit`.
 - **Direct2D device lost (`D2DERR_RECREATE_TARGET`):** drop device resources, recreate them and decode the current image again, because the CPU buffer is no longer kept.
 - **Resize / DPI / display change (`WM_SIZE`, `WM_DPICHANGED`, `WM_DISPLAYCHANGE`):** resize the render target and recompute the geometry; the render target DPI stays 96, only text sizes follow the monitor DPI.

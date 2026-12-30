@@ -26,9 +26,11 @@ target_link_options(glanceview_options INTERFACE
 add_library(glanceview_core STATIC
   src/core/command_map.cpp
   src/core/launch_args.cpp
+  src/core/orientation.cpp
+  src/core/wic_loader.cpp
   src/core/window_geometry.cpp)
 target_include_directories(glanceview_core PUBLIC src)
-target_link_libraries(glanceview_core PUBLIC glanceview_options)
+target_link_libraries(glanceview_core PUBLIC glanceview_options windowscodecs ole32)
 
 # The program.
 add_executable(GlanceView
@@ -46,11 +48,13 @@ target_compile_definitions(GlanceView PRIVATE
 set_source_files_properties(src/resources/glanceview.rc PROPERTIES
   OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/resources/app.manifest)
 
-# Tests: every TEST_CASE(name) becomes its own CTest entry.
+# Tests: every TEST_CASE(name) becomes its own CTest entry. They run in the folder of the fixtures.
 enable_testing()
 set(testSources
   tests/test_command_map.cpp
   tests/test_launch_args.cpp
+  tests/test_orientation.cpp
+  tests/test_wic_loader.cpp
   tests/test_window_geometry.cpp)
 add_executable(glanceview_tests tests/test_main.cpp ${testSources})
 target_link_libraries(glanceview_tests PRIVATE glanceview_core)
@@ -59,6 +63,7 @@ foreach(source IN LISTS testSources)
   file(STRINGS ${source} testLines REGEX "^TEST_CASE\\([A-Za-z0-9_]+\\)")
   foreach(line IN LISTS testLines)
     string(REGEX REPLACE "^TEST_CASE\\(([A-Za-z0-9_]+)\\).*" "\\1" testName "${line}")
-    add_test(NAME ${testName} COMMAND glanceview_tests --run ${testName})
+    add_test(NAME ${testName} COMMAND glanceview_tests --run ${testName}
+      WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/tests/data)
   endforeach()
 endforeach()
