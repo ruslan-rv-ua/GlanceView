@@ -4,9 +4,9 @@ title: Minimal DirectWrite corner HUD
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:28Z'
-updated_date: '2026-12-30T19:27:19Z'
+updated_date: '2026-12-30T19:30:47Z'
 field_updated_at:
-  content: '2026-12-30T19:27:19.367Z'
+  content: '2026-12-30T19:30:47.741Z'
 labels:
   - mvp
   - hud
@@ -16,6 +16,7 @@ dependencies:
   - TASK-5
 documentation:
   - doc-1
+  - doc-2
 decisions:
   - decision-1
 priority: medium

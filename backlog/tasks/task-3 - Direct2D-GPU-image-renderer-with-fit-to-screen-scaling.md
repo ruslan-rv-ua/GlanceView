@@ -4,9 +4,9 @@ title: Direct2D GPU image renderer with fit-to-screen scaling
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:26Z'
-updated_date: '2026-12-30T19:27:17Z'
+updated_date: '2026-12-30T19:30:49Z'
 field_updated_at:
-  content: '2026-12-30T19:27:17.461Z'
+  content: '2026-12-30T19:30:49.238Z'
 labels:
   - mvp
   - direct2d
@@ -16,6 +16,7 @@ dependencies:
   - TASK-7
 documentation:
   - doc-1
+  - doc-2
 decisions:
   - decision-1
 priority: high
@@ -37,6 +38,8 @@ Render decoded WIC bitmaps via Direct2D hardware render target centered on a dar
 - [ ] #1 Displays decoded image centered in fit-to-screen mode with high-quality interpolation
 - [ ] #2 Does not upscale small images above 100% by default (respects config)
 - [ ] #3 Handles window resize, DPI changes, and device-lost recovery cleanly
+- [ ] #4 Renders transparent PNG/WebP over BackgroundColor by default with optional checkerboard when TransparentCheckerboard=1
+- [ ] #5 Displays a clean centered error message when an image fails to decode while keeping navigation and Esc responsive
 <!-- AC:END -->
 
 ## Definition of Done

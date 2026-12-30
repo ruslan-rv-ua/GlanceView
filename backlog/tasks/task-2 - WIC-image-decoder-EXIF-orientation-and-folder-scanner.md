@@ -4,9 +4,9 @@ title: WIC image decoder, EXIF orientation, and folder scanner
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:25Z'
-updated_date: '2026-12-30T19:27:16Z'
+updated_date: '2026-12-30T19:30:46Z'
 field_updated_at:
-  content: '2026-12-30T19:27:16.832Z'
+  content: '2026-12-30T19:30:46.421Z'
 labels:
   - mvp
   - wic
@@ -16,6 +16,7 @@ dependencies:
   - TASK-1
 documentation:
   - doc-1
+  - doc-2
 decisions:
   - decision-1
   - decision-3

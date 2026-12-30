@@ -4,9 +4,9 @@ title: Portable glanceview.ini configuration support
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:29Z'
-updated_date: '2026-12-30T19:27:20Z'
+updated_date: '2026-12-30T19:30:50Z'
 field_updated_at:
-  content: '2026-12-30T19:27:20.004Z'
+  content: '2026-12-30T19:30:50.372Z'
 labels:
   - mvp
   - config
@@ -15,6 +15,7 @@ dependencies:
   - TASK-1
 documentation:
   - doc-1
+  - doc-2
 decisions:
   - decision-2
   - decision-3
@@ -34,7 +35,7 @@ Load settings from glanceview.ini next to GlanceView.exe (with %APPDATA%\GlanceV
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Reads ZoomFactor, PanMode, SingleInstance, LoopFolder, ShowHud, Fullscreen, BackgroundColor, UpscaleSmallImages from [Viewer]
+- [ ] #1 Reads ZoomFactor, PanMode, SingleInstance, LoopFolder, ShowHud, Fullscreen, BackgroundColor, UpscaleSmallImages, TransparentCheckerboard, CursorHideSec from [Viewer]
 - [ ] #2 Works cleanly with built-in defaults when no INI file exists
 - [ ] #3 Supports portable mode next to .exe and read-only fallback to %APPDATA%\GlanceView
 <!-- AC:END -->

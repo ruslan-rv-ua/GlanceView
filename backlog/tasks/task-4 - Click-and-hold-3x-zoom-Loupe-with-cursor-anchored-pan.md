@@ -4,9 +4,9 @@ title: Click-and-hold 3x zoom (Loupe) with cursor-anchored pan
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:27Z'
-updated_date: '2026-12-30T19:27:18Z'
+updated_date: '2026-12-30T19:30:49Z'
 field_updated_at:
-  content: '2026-12-30T19:27:18.101Z'
+  content: '2026-12-30T19:30:49.809Z'
 labels:
   - mvp
   - zoom
@@ -16,6 +16,7 @@ dependencies:
   - TASK-3
 documentation:
   - doc-1
+  - doc-2
 decisions:
   - decision-1
   - decision-3
@@ -40,6 +41,7 @@ Implement GlanceView's signature FastStone MaxView interaction: LMB press immedi
 - [ ] #3 Mouse wheel while holding LMB dynamically adjusts zoom multiplier (1.5x to 10.0x)
 - [ ] #4 WM_LBUTTONUP (or WM_CAPTURECHANGED) immediately resets to fit-to-screen; next hold restarts at default ZoomFactor
 - [ ] #5 Default proportional panning lets one screen sweep reach all edges of the zoomed image (optional Direct 1:1 mode via PanMode)
+- [ ] #6 Cursor auto-hides in fullscreen after CursorHideSec inactivity and hides/stays unobtrusive while holding LMB
 <!-- AC:END -->
 
 ## Definition of Done

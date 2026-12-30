@@ -4,9 +4,9 @@ title: README and Scoop packaging
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:33Z'
-updated_date: '2026-12-30T19:22:54Z'
+updated_date: '2026-12-30T19:30:51Z'
 field_updated_at:
-  content: '2026-12-30T19:22:54.372Z'
+  content: '2026-12-30T19:30:51.841Z'
 labels:
   - v0.2
   - docs
@@ -22,6 +22,7 @@ dependencies:
   - TASK-15
   - TASK-6
   - TASK-10
+  - TASK-19
 documentation:
   - doc-1
 decisions:
@@ -37,7 +38,7 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Write user-facing README.md (features, hotkeys, glanceview.ini reference, Total Commander setup, MIT license) and prepare Scoop manifest with MIT license and persist for glanceview.ini.
+Finalize user-facing README.md (features, hotkeys, glanceview.ini reference, Total Commander setup, MIT license), update CHANGELOG.md, and prepare Scoop manifest with MIT license and persist for glanceview.ini.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

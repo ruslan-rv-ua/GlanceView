@@ -4,9 +4,9 @@ title: Keyboard and mouse wheel image navigation
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:28Z'
-updated_date: '2026-12-30T19:27:18Z'
+updated_date: '2026-12-30T19:30:47Z'
 field_updated_at:
-  content: '2026-12-30T19:27:18.734Z'
+  content: '2026-12-30T19:30:47.407Z'
 labels:
   - mvp
   - navigation
@@ -15,6 +15,7 @@ dependencies:
   - TASK-3
 documentation:
   - doc-1
+  - doc-2
 decisions:
   - decision-1
   - decision-3

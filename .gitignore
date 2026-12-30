@@ -1,0 +1,31 @@
+# Build outputs
+/build/
+/out/
+/dist/
+cmake-build-*/
+
+# Compiled binaries & intermediates
+*.exe
+*.dll
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+*.ilk
+*.exp
+*.res
+
+# IDE & editor files
+.vs/
+.vscode/
+.idea/
+.cache/
+compile_commands.json
+
+# Local runtime config / OS junk
+glanceview.ini
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak

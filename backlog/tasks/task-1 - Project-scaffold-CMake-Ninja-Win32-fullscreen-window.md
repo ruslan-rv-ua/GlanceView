@@ -4,9 +4,9 @@ title: 'Project scaffold: CMake + Ninja + Win32 fullscreen window'
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:25Z'
-updated_date: '2026-12-30T19:27:16Z'
+updated_date: '2026-12-30T19:30:48Z'
 field_updated_at:
-  content: '2026-12-30T19:27:16.208Z'
+  content: '2026-12-30T19:30:48.650Z'
 labels:
   - mvp
   - build
@@ -15,6 +15,7 @@ milestone: m-0
 dependencies: []
 documentation:
   - doc-1
+  - doc-2
 decisions:
   - decision-1
   - decision-3
@@ -35,11 +36,10 @@ Set up CMakeLists.txt (C++20, MinGW-w64 static runtime, Direct2D/DirectWrite/WIC
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 CMake + Ninja builds a standalone GlanceView.exe with no external MinGW DLL dependencies
-- [ ] #2 Launches in borderless fullscreen on the cursor monitor with zero splash screen
-- [ ] #3 Esc exits immediately; F11 and Alt+Enter toggle fullscreen/windowed mode
-- [ ] #4 Cold startup to visible window is under 50 ms
-- [ ] #5 Includes .gitignore excluding CMake build artifacts and IDE temporary files
-- [ ] #6 CMake configures glanceview_core static library and CTest target (ctest --output-on-failure passes)
+- [ ] #2 CMake configures glanceview_core static library and CTest target (ctest --output-on-failure passes)
+- [ ] #3 Launches in borderless fullscreen on the cursor monitor with zero splash screen
+- [ ] #4 Esc exits immediately; F11 and Alt+Enter toggle fullscreen/windowed mode
+- [ ] #5 Cold startup to visible window is under 50 ms
 <!-- AC:END -->
 
 ## Definition of Done
