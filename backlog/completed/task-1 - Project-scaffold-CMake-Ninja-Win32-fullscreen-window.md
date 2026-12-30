@@ -1,16 +1,16 @@
 ---
 id: TASK-1
 title: 'Project scaffold: CMake + Ninja + Win32 fullscreen window'
-status: In Progress
+status: Done
 assignee:
   - '@Ruslan'
 created_date: '2026-12-30T19:07:25Z'
-updated_date: '2026-12-30T23:25:12Z'
+updated_date: '2026-12-30T23:25:51Z'
 field_updated_at:
-  status: '2026-12-30T23:15:52.916Z'
+  status: '2026-12-30T23:25:51.502Z'
   assignee: '2026-12-30T23:15:52.916Z'
   labels: '2026-12-30T23:06:53.338Z'
-  content: '2026-12-30T23:25:12.177Z'
+  content: '2026-12-30T23:25:51.502Z'
 labels:
   - build
   - win32
@@ -46,6 +46,10 @@ workflow_history:
     checked: {ac: [10]}
   - at: '2026-12-30T23:25:12Z'
     checked: {ac: [6]}
+  - at: '2026-12-30T23:25:51Z'
+    from: In Progress
+    status: Done
+    checked: {dod: [4]}
 ---
 
 ## Description
@@ -73,7 +77,7 @@ Set up the project so that every later task starts from a correct Windows progra
 - [x] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [x] #2 All CTest unit tests pass (ctest --output-on-failure)
 - [ ] #3 Manually verified fullscreen toggle (F11/Alt+Enter), Esc exit and sharp rendering at 150% scaling
-- [ ] #4 Branch is rebased on develop without conflicts and ready for git flow feature finish
+- [x] #4 Branch is rebased on develop without conflicts and ready for git flow feature finish
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -106,3 +110,16 @@ The user cannot check 150% scaling (scaling cannot be changed) or the monitor ch
 
 The user confirmed on 2026-12-31 that F11 and Alt+Enter make no sound.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Project scaffold: CMake presets for MSYS2 UCRT64, glanceview_core library, 14 CTest cases, manifest and version info, a borderless fullscreen window with F11 / Alt+Enter / Esc, cursor hiding, --trace-startup and scripts/measure-startup.ps1.
+
+Evidence: clean release and debug builds without warnings, all tests pass, only allowed DLLs, 266,240 bytes, T_window 34 ms (warm median of 20).
+
+Closed with two items open by the user's decision, because the hardware is not available:
+- acceptance criterion 5: monitor choice was not tried with two monitors (the rest of the criterion works on one monitor);
+- Definition of Done 3: sharpness at 150% scaling was not seen on a real screen (the process reports PerMonitorV2; F11, Alt+Enter and Esc are verified).
+The cold start measurement moved to TASK-3.
+<!-- SECTION:FINAL_SUMMARY:END -->
