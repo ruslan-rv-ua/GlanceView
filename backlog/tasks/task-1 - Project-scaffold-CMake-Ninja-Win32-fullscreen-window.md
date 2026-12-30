@@ -5,12 +5,12 @@ status: In Progress
 assignee:
   - '@Ruslan'
 created_date: '2026-12-30T19:07:25Z'
-updated_date: '2026-12-30T23:24:21Z'
+updated_date: '2026-12-30T23:25:12Z'
 field_updated_at:
   status: '2026-12-30T23:15:52.916Z'
   assignee: '2026-12-30T23:15:52.916Z'
   labels: '2026-12-30T23:06:53.338Z'
-  content: '2026-12-30T23:24:21.801Z'
+  content: '2026-12-30T23:25:12.177Z'
 labels:
   - build
   - win32
@@ -44,6 +44,8 @@ workflow_history:
     checked: {ac: [1, 2, 3, 4, 7, 8, 10], dod: [1, 2]}
   - at: '2026-12-30T23:24:21Z'
     checked: {ac: [10]}
+  - at: '2026-12-30T23:25:12Z'
+    checked: {ac: [6]}
 ---
 
 ## Description
@@ -59,7 +61,7 @@ Set up the project so that every later task starts from a correct Windows progra
 - [x] #3 glanceview_core and glanceview_tests exist, every test case is registered separately, and ctest --no-tests=error passes with at least one smoke test
 - [x] #4 glanceview.rc embeds the manifest (PerMonitorV2, longPathAware, supportedOS Windows 10/11) and version info; the running process reports PerMonitorV2
 - [ ] #5 The window opens borderless fullscreen without a splash screen on the monitor of the previous foreground window, then the one under the cursor, then the primary one; it is filled with the background color before Direct2D is initialized
-- [ ] #6 Esc exits immediately; F11 and Alt+Enter toggle fullscreen and windowed mode without a beep; F10 does nothing; windowed mode starts at 80% of the work area and F11 restores the previous position
+- [x] #6 Esc exits immediately; F11 and Alt+Enter toggle fullscreen and windowed mode without a beep; F10 does nothing; windowed mode starts at 80% of the work area and F11 restores the previous position
 - [x] #7 WM_DPICHANGED applies the suggested rectangle; after WM_DISPLAYCHANGE the window fits its monitor and is never left off-screen
 - [x] #8 In fullscreen the cursor hides after 2.5 s without movement and returns on movement, using WM_SETCURSOR (the CursorHideSec setting is connected in TASK-7)
 - [x] #9 doc-3 matches the real build, and the presence of d2d1_3.h in the installed MSYS2 package is confirmed
@@ -101,4 +103,6 @@ Not verified yet: monitor choice with two monitors, absence of the beep by ear, 
 
 By the user's decision the cold start measurement moved to TASK-3: it has no target value and a reboot was not possible now.
 The user cannot check 150% scaling (scaling cannot be changed) or the monitor choice (there is no second monitor). Both remain unverified on real hardware.
+
+The user confirmed on 2026-12-31 that F11 and Alt+Enter make no sound.
 <!-- SECTION:NOTES:END -->
