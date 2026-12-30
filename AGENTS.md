@@ -77,7 +77,7 @@ Rules:
 ## Build & Toolchain
 - Compiler: **GCC from MSYS2 UCRT64** (GCC 16.2+, CMake 4.5+, Ninja 1.13+), locally and in CI (decision-1). Do not build with the Scoop `gcc` package.
 - Setup, flags, allowed DLLs and size limit: `backlog/docs/GlanceView-Build-Guide.md` (doc-3).
-- Commands (available once TASK-1 is done):
+- Commands:
   - `cmake --preset release`
   - `cmake --build --preset release`
   - `ctest --preset release --output-on-failure --no-tests=error`

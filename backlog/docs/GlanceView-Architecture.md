@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-30T23:07:56Z'
+updated_date: '2026-12-30T23:21:00Z'
 labels:
   - architecture
   - spec
@@ -34,12 +34,14 @@ GlanceView/
 │   │   ├── hold_zoom_controller.h / .cpp # loupe state machine: events in, view state out
 │   │   ├── wheel_accumulator.h / .cpp  # wheel deltas → whole steps
 │   │   ├── command_map.h / .cpp        # virtual key + modifiers → command
+│   │   ├── window_geometry.h / .cpp    # initial windowed size, moving a lost window back
 │   │   ├── image_data.h                # decoded 32bppPBGRA buffer + original size, format, reduced flag
 │   │   ├── wic_loader.h / .cpp         # WIC decoding to a requested size + EXIF orientation
 │   │   └── decode_worker.h / .cpp      # one worker thread, generation numbers, result callback
 │   ├── ui/                     # thin Win32 + Direct2D + DirectWrite shell (GlanceView.exe)
-│   │   ├── main.cpp                    # wWinMain, startup order, startup trace
+│   │   ├── main.cpp                    # wWinMain, startup order
 │   │   ├── app_window.h / .cpp         # WndProc, monitor choice, fullscreen toggle, cursor hiding
+│   │   ├── startup_trace.h / .cpp      # --trace-startup: time marks, DPI awareness
 │   │   ├── d2d_renderer.h / .cpp       # render target, image, error and empty screens, device loss
 │   │   └── hud_renderer.h / .cpp       # DirectWrite corner HUD
 │   └── resources/

@@ -1,0 +1,71 @@
+#include <cstdio>
+#include <exception>
+#include <string_view>
+#include <vector>
+
+#include "test_runner.h"
+
+namespace {
+
+struct TestEntry {
+    const char* name;
+    test::TestFunction function;
+};
+
+std::vector<TestEntry>& entries() {
+    static std::vector<TestEntry> list;
+    return list;
+}
+
+int failures = 0;
+
+bool runTest(const TestEntry& entry) {
+    const int before = failures;
+    try {
+        entry.function();
+    } catch (const std::exception& error) {
+        std::printf("unexpected exception: %s\n", error.what());
+        ++failures;
+    } catch (...) {
+        std::printf("unexpected exception\n");
+        ++failures;
+    }
+    const bool passed = failures == before;
+    std::printf("%s %s\n", passed ? "PASS" : "FAIL", entry.name);
+    return passed;
+}
+
+}  // namespace
+
+namespace test {
+
+Registration::Registration(const char* name, TestFunction function) {
+    entries().push_back({name, function});
+}
+
+void reportFailure(const char* file, int line, const char* expression) {
+    std::printf("%s:%d: check failed: %s\n", file, line, expression);
+    ++failures;
+}
+
+}  // namespace test
+
+// glanceview_tests              runs every test
+// glanceview_tests --run <name> runs one test; an unknown name is a failure
+int main(int argc, char** argv) {
+    if (argc == 3 && std::string_view(argv[1]) == "--run") {
+        for (const TestEntry& entry : entries()) {
+            if (std::string_view(argv[2]) == entry.name) {
+                return runTest(entry) ? 0 : 1;
+            }
+        }
+        std::printf("no test named %s\n", argv[2]);
+        return 1;
+    }
+
+    bool allPassed = !entries().empty();
+    for (const TestEntry& entry : entries()) {
+        allPassed = runTest(entry) && allPassed;
+    }
+    return allPassed ? 0 : 1;
+}

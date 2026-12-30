@@ -1,0 +1,42 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "ucrt64",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "environment": {
+        "PATH": "$env{GLANCEVIEW_UCRT64}/bin;$penv{PATH}",
+        "C_INCLUDE_PATH": null,
+        "CPLUS_INCLUDE_PATH": null
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": { "type": "FILEPATH", "value": "$env{GLANCEVIEW_UCRT64}/bin/g++.exe" },
+        "CMAKE_RC_COMPILER": { "type": "FILEPATH", "value": "$env{GLANCEVIEW_UCRT64}/bin/windres.exe" },
+        "CMAKE_MAKE_PROGRAM": { "type": "FILEPATH", "value": "$env{GLANCEVIEW_UCRT64}/bin/ninja.exe" }
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release (MSYS2 UCRT64)",
+      "inherits": "ucrt64",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "debug",
+      "displayName": "Debug (MSYS2 UCRT64)",
+      "inherits": "ucrt64",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "release", "configurePreset": "release" },
+    { "name": "debug", "configurePreset": "debug" }
+  ],
+  "testPresets": [
+    { "name": "release", "configurePreset": "release" },
+    { "name": "debug", "configurePreset": "debug" }
+  ]
+}
