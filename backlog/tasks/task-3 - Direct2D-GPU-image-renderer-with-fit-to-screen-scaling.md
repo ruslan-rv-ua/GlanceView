@@ -1,0 +1,36 @@
+---
+id: TASK-3
+title: Direct2D GPU image renderer with fit-to-screen scaling
+status: To Do
+assignee: []
+created_date: '2026-12-30T19:07:26Z'
+labels:
+  - mvp
+  - direct2d
+milestone: m-0
+dependencies:
+  - TASK-2
+documentation:
+  - doc-1
+decisions:
+  - decision-1
+priority: high
+type: feature
+ordinal: 3000
+workflow_history:
+  - at: '2026-12-30T19:07:27Z'
+    status: To Do
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Render decoded WIC bitmaps via Direct2D hardware render target centered on a dark background, handling window resize and D2DERR_RECREATE_TARGET cleanly.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Displays decoded image centered in fit-to-screen mode with high-quality interpolation
+- [ ] #2 Does not upscale small images above 100% by default (respects config)
+- [ ] #3 Handles window resize, DPI changes, and device-lost recovery cleanly
+<!-- AC:END -->

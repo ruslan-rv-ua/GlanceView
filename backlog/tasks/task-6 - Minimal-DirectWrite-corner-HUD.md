@@ -1,0 +1,36 @@
+---
+id: TASK-6
+title: Minimal DirectWrite corner HUD
+status: To Do
+assignee: []
+created_date: '2026-12-30T19:07:28Z'
+labels:
+  - mvp
+  - hud
+milestone: m-0
+dependencies:
+  - TASK-4
+documentation:
+  - doc-1
+decisions:
+  - decision-1
+priority: medium
+type: feature
+ordinal: 6000
+workflow_history:
+  - at: '2026-12-30T19:07:29Z'
+    status: To Do
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Render a subtle semi-transparent HUD overlay in the corner using DirectWrite showing filename, current index/total, image dimensions, and active zoom factor.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Displays filename, index/total (e.g. 1 / 24), resolution, and active zoom factor while zooming
+- [ ] #2 Toggles visibility with the I key
+- [ ] #3 Cleanly legible on both bright and dark images without cluttering the viewport
+<!-- AC:END -->
