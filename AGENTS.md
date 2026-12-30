@@ -52,6 +52,12 @@ Rules:
 - Prefer `git flow` commands for branch lifecycle management.
 - Keep commits small, focused, and clearly described (e.g., `docs:`, `feat:`, `fix:`, `chore:`).
 
+## Testing & TDD Policy
+- Separate pure logic into a `glanceview_core` static library (config parsing, folder scanning/sorting, navigation state, zoom/pan math, WIC decoding) and keep the Win32/Direct2D/DirectWrite GUI layer thin.
+- Use **pragmatic TDD** (`red → green → refactor`) for `glanceview_core` logic via **CTest** (`ctest --output-on-failure`).
+- Do not mock Win32/Direct2D COM interfaces for the thin UI shell; verify rendering, HiDPI, and tactile hold-to-zoom feel manually plus automated binary/dependency smoke checks.
+- Test binaries must never be bundled into `GlanceView.exe`.
+
 ## Environment
 - Target OS: Windows 10/11 (x64)
 - Shell: PowerShell (`pwsh`)

@@ -4,9 +4,9 @@ title: Open in Explorer (F3) and live folder file watcher
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:56Z'
-updated_date: '2026-12-30T19:18:38Z'
+updated_date: '2026-12-30T19:27:24Z'
 field_updated_at:
-  content: '2026-12-30T19:18:38.575Z'
+  content: '2026-12-30T19:27:24.457Z'
 labels:
   - v0.2
   - files
@@ -42,4 +42,5 @@ Allow revealing the current file in Windows Explorer (F3) and monitor the open d
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
 - [ ] #3 Merged cleanly into develop via git flow
+- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
 <!-- DOD:END -->

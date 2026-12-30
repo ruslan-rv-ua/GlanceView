@@ -4,9 +4,9 @@ title: Drag & drop, Open File dialog (Ctrl+O), and empty state
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:53Z'
-updated_date: '2026-12-30T19:18:36Z'
+updated_date: '2026-12-30T19:27:22Z'
 field_updated_at:
-  content: '2026-12-30T19:18:36.715Z'
+  content: '2026-12-30T19:27:22.521Z'
 labels:
   - v0.2
   - ux
@@ -44,4 +44,5 @@ Handle launching GlanceView with no arguments gracefully, support dropping an im
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
 - [ ] #3 Merged cleanly into develop via git flow
+- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
 <!-- DOD:END -->

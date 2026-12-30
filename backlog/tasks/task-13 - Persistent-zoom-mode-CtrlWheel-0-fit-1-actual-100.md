@@ -4,9 +4,9 @@ title: Persistent zoom mode (Ctrl+Wheel, +/-, 0 fit, 1 actual 100%)
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:54Z'
-updated_date: '2026-12-30T19:18:37Z'
+updated_date: '2026-12-30T19:27:23Z'
 field_updated_at:
-  content: '2026-12-30T19:18:37.331Z'
+  content: '2026-12-30T19:27:23.160Z'
 labels:
   - v0.2
   - zoom
@@ -18,6 +18,7 @@ documentation:
   - doc-1
 decisions:
   - decision-1
+  - decision-3
 priority: medium
 type: feature
 ordinal: 12000
@@ -44,4 +45,5 @@ Add optional persistent zoom controls alongside temporary hold-to-zoom: Ctrl+Whe
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
 - [ ] #3 Merged cleanly into develop via git flow
+- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
 <!-- DOD:END -->

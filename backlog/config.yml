@@ -5,6 +5,7 @@ statuses: ["To Do", "In Progress", "Done"]
 labels: []
 definition_of_done:
   - "Release build (CMake + Ninja) succeeds cleanly with zero warnings"
+  - "All CTest unit tests pass (ctest --output-on-failure)"
   - "Manually verified on real images (including Unicode/Cyrillic paths)"
   - "Merged cleanly into develop via git flow"
 date_format: "yyyy-mm-dd"

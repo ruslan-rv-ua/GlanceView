@@ -4,9 +4,9 @@ title: Minimal right-click context menu and hotkey help overlay (F1)
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:55Z'
-updated_date: '2026-12-30T19:18:37Z'
+updated_date: '2026-12-30T19:27:23Z'
 field_updated_at:
-  content: '2026-12-30T19:18:37.962Z'
+  content: '2026-12-30T19:27:23.797Z'
 labels:
   - v0.2
   - ui
@@ -45,4 +45,5 @@ Provide a native Win32 context menu on right-click (Copy image, Copy path, Open 
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
 - [ ] #3 Merged cleanly into develop via git flow
+- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
 <!-- DOD:END -->

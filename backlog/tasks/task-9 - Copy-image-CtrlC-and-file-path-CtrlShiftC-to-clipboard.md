@@ -4,9 +4,9 @@ title: Copy image (Ctrl+C) and file path (Ctrl+Shift+C) to clipboard
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:31Z'
-updated_date: '2026-12-30T19:18:35Z'
+updated_date: '2026-12-30T19:27:21Z'
 field_updated_at:
-  content: '2026-12-30T19:18:35.409Z'
+  content: '2026-12-30T19:27:21.266Z'
 labels:
   - v0.2
   - clipboard
@@ -42,4 +42,5 @@ Support copying the currently displayed image bitmap (CF_DIB/CF_DIBV5) with Ctrl
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
 - [ ] #3 Merged cleanly into develop via git flow
+- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
 <!-- DOD:END -->

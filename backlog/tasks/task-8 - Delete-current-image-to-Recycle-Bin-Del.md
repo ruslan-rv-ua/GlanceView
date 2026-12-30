@@ -4,9 +4,9 @@ title: Delete current image to Recycle Bin (Del)
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:30Z'
-updated_date: '2026-12-30T19:18:34Z'
+updated_date: '2026-12-30T19:27:20Z'
 field_updated_at:
-  content: '2026-12-30T19:18:34.781Z'
+  content: '2026-12-30T19:27:20.633Z'
 labels:
   - v0.2
   - files
@@ -17,6 +17,7 @@ documentation:
   - doc-1
 decisions:
   - decision-1
+  - decision-3
 priority: medium
 type: feature
 ordinal: 8000
@@ -43,4 +44,5 @@ Allow pressing Delete to send the current image to Windows Recycle Bin and seaml
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
 - [ ] #3 Merged cleanly into develop via git flow
+- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
 <!-- DOD:END -->

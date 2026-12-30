@@ -4,9 +4,9 @@ title: EXIF and file metadata detail overlay
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:58Z'
-updated_date: '2026-12-30T19:21:57Z'
+updated_date: '2026-12-30T19:27:25Z'
 field_updated_at:
-  content: '2026-12-30T19:21:57.498Z'
+  content: '2026-12-30T19:27:25.732Z'
 labels:
   - v0.3
   - exif
@@ -18,6 +18,7 @@ documentation:
   - doc-1
 decisions:
   - decision-1
+  - decision-3
 priority: low
 type: feature
 ordinal: 17000
@@ -44,4 +45,5 @@ Read EXIF metadata via WIC (camera model, focal length, ISO, shutter, aperture, 
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
 - [ ] #3 Merged cleanly into develop via git flow
+- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
 <!-- DOD:END -->

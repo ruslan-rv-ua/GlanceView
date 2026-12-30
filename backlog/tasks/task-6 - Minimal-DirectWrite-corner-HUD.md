@@ -4,9 +4,9 @@ title: Minimal DirectWrite corner HUD
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:28Z'
-updated_date: '2026-12-30T19:18:33Z'
+updated_date: '2026-12-30T19:27:19Z'
 field_updated_at:
-  content: '2026-12-30T19:18:33.536Z'
+  content: '2026-12-30T19:27:19.367Z'
 labels:
   - mvp
   - hud
@@ -44,4 +44,5 @@ Render a subtle semi-transparent HUD overlay in the corner using DirectWrite sho
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
 - [ ] #3 Merged cleanly into develop via git flow
+- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
 <!-- DOD:END -->

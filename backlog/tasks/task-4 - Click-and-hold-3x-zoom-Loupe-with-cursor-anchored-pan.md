@@ -4,9 +4,9 @@ title: Click-and-hold 3x zoom (Loupe) with cursor-anchored pan
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:27Z'
-updated_date: '2026-12-30T19:22:53Z'
+updated_date: '2026-12-30T19:27:18Z'
 field_updated_at:
-  content: '2026-12-30T19:22:53.658Z'
+  content: '2026-12-30T19:27:18.101Z'
 labels:
   - mvp
   - zoom
@@ -18,6 +18,7 @@ documentation:
   - doc-1
 decisions:
   - decision-1
+  - decision-3
 priority: high
 type: feature
 ordinal: 5000
@@ -46,4 +47,5 @@ Implement GlanceView's signature FastStone MaxView interaction: LMB press immedi
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
 - [ ] #3 Merged cleanly into develop via git flow
+- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
 <!-- DOD:END -->

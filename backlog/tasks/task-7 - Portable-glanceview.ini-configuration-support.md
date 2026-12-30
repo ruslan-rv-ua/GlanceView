@@ -4,9 +4,9 @@ title: Portable glanceview.ini configuration support
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:29Z'
-updated_date: '2026-12-30T19:23:00Z'
+updated_date: '2026-12-30T19:27:20Z'
 field_updated_at:
-  content: '2026-12-30T19:23:00.919Z'
+  content: '2026-12-30T19:27:20.004Z'
 labels:
   - mvp
   - config
@@ -17,6 +17,7 @@ documentation:
   - doc-1
 decisions:
   - decision-2
+  - decision-3
 priority: medium
 type: feature
 ordinal: 2000
@@ -43,4 +44,5 @@ Load settings from glanceview.ini next to GlanceView.exe (with %APPDATA%\GlanceV
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Merged cleanly into develop via git flow
 - [ ] #3 Manually verified portable glanceview.ini loading, built-in defaults, and %APPDATA% fallback
+- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
 <!-- DOD:END -->

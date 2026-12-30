@@ -4,9 +4,9 @@ title: Keyboard and mouse wheel image navigation
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:28Z'
-updated_date: '2026-12-30T19:18:32Z'
+updated_date: '2026-12-30T19:27:18Z'
 field_updated_at:
-  content: '2026-12-30T19:18:32.910Z'
+  content: '2026-12-30T19:27:18.734Z'
 labels:
   - mvp
   - navigation
@@ -17,6 +17,7 @@ documentation:
   - doc-1
 decisions:
   - decision-1
+  - decision-3
 priority: high
 type: feature
 ordinal: 6000
@@ -43,4 +44,5 @@ Support fast switching between images in the folder via mouse wheel (when LMB is
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
 - [ ] #3 Merged cleanly into develop via git flow
+- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
 <!-- DOD:END -->
