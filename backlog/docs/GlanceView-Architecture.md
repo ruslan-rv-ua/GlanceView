@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-30T23:34:49Z'
+updated_date: '2026-12-30T23:42:02Z'
 labels:
   - architecture
   - spec
@@ -29,8 +29,8 @@ GlanceView/
 ├── src/
 │   ├── core/                   # glanceview_core static library (TDD via CTest)
 │   │   ├── config.h / .cpp             # INI text → Config + warnings; lookup over given paths
-│   │   ├── launch_args.h / .cpp        # command line → target path and options
-│   │   ├── folder_list.h / .cpp        # folder scan, extension list, StrCmpLogicalW sort, navigation
+│   │   ├── launch_args.h / .cpp        # command line → target path (first one, stray quote removed), options
+│   │   ├── folder_list.h / .cpp        # one-entry list, folder scan, extension list, sort, navigation
 │   │   ├── viewport.h / .cpp           # fit and loupe geometry in physical pixels
 │   │   ├── hold_zoom_controller.h / .cpp # loupe state machine: events in, view state out
 │   │   ├── wheel_accumulator.h / .cpp  # wheel deltas → whole steps
@@ -70,6 +70,8 @@ The manifest contains nothing else: UTF-8 code page and common controls v6 are n
 6. Then: full-resolution decode, folder scan.
 
 When a folder is opened, its scan runs before step 5, on the worker.
+
+`folder_list` offers one function for each stage: `listOpenedFile` gives the list with only the opened file and does not touch the disk, so the UI thread may use it; `isFolder` and `listTarget` access the disk and run on the worker. `listTarget` keeps the opened file in the list even when it is hidden, missing or has an unlisted extension. If the scan fails, it returns the same typed error as the decoder, and the one-entry list stays in use.
 
 ### 3.2 Threads (`decision-5`)
 | Thread | Does | Never does |

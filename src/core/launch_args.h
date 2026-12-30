@@ -5,6 +5,7 @@
 namespace glanceview {
 
 struct LaunchArgs {
+    std::wstring target;     // the first path, a file or a folder; empty when there is none
     std::wstring traceFile;  // --trace-startup <file>; empty when not requested
 };
 

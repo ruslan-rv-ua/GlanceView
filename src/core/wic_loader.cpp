@@ -412,6 +412,8 @@ ErrorKind classifyError(HRESULT code) {
         case HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND):
         case HRESULT_FROM_WIN32(ERROR_PATH_NOT_FOUND):
         case HRESULT_FROM_WIN32(ERROR_INVALID_NAME):
+        case HRESULT_FROM_WIN32(ERROR_DIRECTORY):  // a file used as a folder
+        case HRESULT_FROM_WIN32(ERROR_FILENAME_EXCED_RANGE):
         case HRESULT_FROM_WIN32(ERROR_BAD_NETPATH):
         case HRESULT_FROM_WIN32(ERROR_BAD_NET_NAME):
             return ErrorKind::NotFound;

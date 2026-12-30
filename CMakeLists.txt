@@ -25,12 +25,13 @@ target_link_options(glanceview_options INTERFACE
 # Pure logic, no windows and no Direct2D (decision-3).
 add_library(glanceview_core STATIC
   src/core/command_map.cpp
+  src/core/folder_list.cpp
   src/core/launch_args.cpp
   src/core/orientation.cpp
   src/core/wic_loader.cpp
   src/core/window_geometry.cpp)
 target_include_directories(glanceview_core PUBLIC src)
-target_link_libraries(glanceview_core PUBLIC glanceview_options windowscodecs ole32)
+target_link_libraries(glanceview_core PUBLIC glanceview_options windowscodecs ole32 shlwapi)
 
 # The program.
 add_executable(GlanceView
@@ -52,6 +53,7 @@ set_source_files_properties(src/resources/glanceview.rc PROPERTIES
 enable_testing()
 set(testSources
   tests/test_command_map.cpp
+  tests/test_folder_list.cpp
   tests/test_launch_args.cpp
   tests/test_orientation.cpp
   tests/test_wic_loader.cpp
