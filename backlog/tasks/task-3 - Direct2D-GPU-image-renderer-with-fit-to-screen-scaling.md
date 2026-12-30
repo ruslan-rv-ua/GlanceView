@@ -4,10 +4,10 @@ title: Direct2D GPU image renderer with fit-to-screen scaling
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:26Z'
-updated_date: '2026-12-30T23:06:55Z'
+updated_date: '2026-12-30T23:24:22Z'
 field_updated_at:
-  content: '2026-12-30T23:06:55.183Z'
   labels: '2026-12-30T23:06:55.183Z'
+  content: '2026-12-30T23:24:22.655Z'
 labels:
   - direct2d
 milestone: m-0
@@ -51,6 +51,7 @@ Show the decoded image with good quality at any size. Plain ID2D1RenderTarget::D
 - [ ] #8 Transparent images are drawn over BackgroundColor
 - [ ] #9 A failed image shows "Cannot open: <filename>"; without images "No images — Esc to exit" is shown; Esc and navigation keep working
 - [ ] #10 T_image for a 12 MP JPEG is measured as defined in doc-1 §2 and recorded; if it exceeds 150 ms, the target or the design is reviewed with the user
+- [ ] #11 One cold start (first launch after a reboot, scripts/measure-startup.ps1 -Cold) is recorded in the task notes; it has no threshold (moved from TASK-1)
 <!-- AC:END -->
 
 ## Definition of Done

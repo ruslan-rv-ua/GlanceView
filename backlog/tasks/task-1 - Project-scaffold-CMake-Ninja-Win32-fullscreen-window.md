@@ -5,12 +5,12 @@ status: In Progress
 assignee:
   - '@Ruslan'
 created_date: '2026-12-30T19:07:25Z'
-updated_date: '2026-12-30T23:21:01Z'
+updated_date: '2026-12-30T23:24:21Z'
 field_updated_at:
   status: '2026-12-30T23:15:52.916Z'
   assignee: '2026-12-30T23:15:52.916Z'
   labels: '2026-12-30T23:06:53.338Z'
-  content: '2026-12-30T23:21:01.452Z'
+  content: '2026-12-30T23:24:21.801Z'
 labels:
   - build
   - win32
@@ -42,6 +42,8 @@ workflow_history:
     status: In Progress
   - at: '2026-12-30T23:21:01Z'
     checked: {ac: [1, 2, 3, 4, 7, 8, 10], dod: [1, 2]}
+  - at: '2026-12-30T23:24:21Z'
+    checked: {ac: [10]}
 ---
 
 ## Description
@@ -60,8 +62,8 @@ Set up the project so that every later task starts from a correct Windows progra
 - [ ] #6 Esc exits immediately; F11 and Alt+Enter toggle fullscreen and windowed mode without a beep; F10 does nothing; windowed mode starts at 80% of the work area and F11 restores the previous position
 - [x] #7 WM_DPICHANGED applies the suggested rectangle; after WM_DISPLAYCHANGE the window fits its monitor and is never left off-screen
 - [x] #8 In fullscreen the cursor hides after 2.5 s without movement and returns on movement, using WM_SETCURSOR (the CursorHideSec setting is connected in TASK-7)
-- [ ] #9 --trace-startup and scripts/measure-startup.ps1 report T_window as defined in doc-1 §2; the warm median of 20 launches is at most 50 ms and is recorded in the task notes together with one cold start
-- [x] #10 doc-3 matches the real build, and the presence of d2d1_3.h in the installed MSYS2 package is confirmed
+- [x] #9 doc-3 matches the real build, and the presence of d2d1_3.h in the installed MSYS2 package is confirmed
+- [x] #10 --trace-startup and scripts/measure-startup.ps1 report T_window as defined in doc-1 §2; the warm median of 20 launches is at most 50 ms and is recorded in the task notes
 <!-- AC:END -->
 
 ## Definition of Done
@@ -96,4 +98,7 @@ Verified on 2026-12-31 (i5-14500, UHD 770, Windows 11 build 26300, one monitor 1
 - d2d1_3.h is present in the installed MSYS2 package and compiles.
 In fullscreen WM_DPICHANGED fits the window to the monitor instead of taking the scaled rectangle, which would not match the monitor.
 Not verified yet: monitor choice with two monitors, absence of the beep by ear, 150% scaling, one cold start after a reboot.
+
+By the user's decision the cold start measurement moved to TASK-3: it has no target value and a reboot was not possible now.
+The user cannot check 150% scaling (scaling cannot be changed) or the monitor choice (there is no second monitor). Both remain unverified on real hardware.
 <!-- SECTION:NOTES:END -->
