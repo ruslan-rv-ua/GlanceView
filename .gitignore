@@ -1,8 +1,11 @@
 # Build outputs
 /build/
+/build-*/
 /out/
 /dist/
 cmake-build-*/
+Testing/
+CMakeUserPresets.json
 
 # Compiled binaries & intermediates
 *.exe
@@ -23,7 +26,7 @@ cmake-build-*/
 .cache/
 compile_commands.json
 
-# Local runtime config / OS junk
+# Local runtime config / OS junk (a sample config is named glanceview.example.ini)
 glanceview.ini
 Thumbs.db
 Desktop.ini

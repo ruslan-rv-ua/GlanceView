@@ -7,7 +7,8 @@ definition_of_done:
   - "Release build (CMake + Ninja) succeeds cleanly with zero warnings"
   - "All CTest unit tests pass (ctest --output-on-failure)"
   - "Manually verified on real images (including Unicode/Cyrillic paths)"
-  - "Merged cleanly into develop via git flow"
+  - "Branch is rebased on develop without conflicts and ready for git flow feature finish"
+  - "README.md and CHANGELOG.md updated where users are affected: user-visible changes only (no tooling, test, CI or build details)"
 date_format: "yyyy-mm-dd"
 max_column_width: 20
 auto_open_browser: true
