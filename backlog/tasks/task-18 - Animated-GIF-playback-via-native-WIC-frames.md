@@ -4,9 +4,9 @@ title: Animated GIF playback via native WIC frames
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:58Z'
-updated_date: '2026-12-30T19:18:40Z'
+updated_date: '2026-12-30T19:21:54Z'
 field_updated_at:
-  content: '2026-12-30T19:18:40.449Z'
+  content: '2026-12-30T19:21:54.983Z'
 labels:
   - v0.3
   - wic
@@ -29,13 +29,14 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Decode multi-frame GIF files using native WIC frame metadata (frame delay and disposal method) with Space pause/resume and zero external codec libraries.
+Decode multi-frame GIF files using native WIC frame metadata (frame delay and disposal method) with P to pause/resume playback (keeping Space strictly for next image) and zero external codec libraries.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Multi-frame GIFs animate smoothly at their declared frame delays
 - [ ] #2 Hold-to-zoom works seamlessly while GIF is playing
+- [ ] #3 Pressing P pauses/resumes GIF playback without conflicting with Space navigation
 <!-- AC:END -->
 
 ## Definition of Done

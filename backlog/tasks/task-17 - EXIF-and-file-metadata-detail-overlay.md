@@ -4,9 +4,9 @@ title: EXIF and file metadata detail overlay
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:58Z'
-updated_date: '2026-12-30T19:18:39Z'
+updated_date: '2026-12-30T19:21:57Z'
 field_updated_at:
-  content: '2026-12-30T19:18:39.830Z'
+  content: '2026-12-30T19:21:57.498Z'
 labels:
   - v0.3
   - exif
@@ -29,13 +29,14 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Read EXIF metadata via WIC (camera model, focal length, ISO, shutter, aperture, date taken) plus file size and color depth, displayed in a clean toggleable overlay card.
+Read EXIF metadata via WIC (camera model, focal length, ISO, shutter, aperture, date taken) plus file size and color depth, displayed in a clean overlay card toggled with Tab (keeping I for minimal HUD).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Displays file size, modified date, dimensions, and key EXIF fields when present
 - [ ] #2 Gracefully omits missing EXIF fields on PNG/screenshots
+- [ ] #3 Tab toggles the EXIF detail overlay cleanly without interfering with I minimal HUD
 <!-- AC:END -->
 
 ## Definition of Done

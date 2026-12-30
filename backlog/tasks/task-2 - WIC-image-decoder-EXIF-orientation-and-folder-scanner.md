@@ -4,9 +4,9 @@ title: WIC image decoder, EXIF orientation, and folder scanner
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:25Z'
-updated_date: '2026-12-30T19:18:31Z'
+updated_date: '2026-12-30T19:22:53Z'
 field_updated_at:
-  content: '2026-12-30T19:18:31.030Z'
+  content: '2026-12-30T19:22:53.044Z'
 labels:
   - mvp
   - wic
@@ -29,7 +29,7 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Parse CLI file or folder path (full Unicode/Cyrillic support), enumerate supported WIC image extensions in the folder with Windows natural sorting (StrCmpLogicalW), and decode images to 32bppPBGRA with automatic EXIF orientation.
+Parse CLI file or folder path (full Unicode/Cyrillic support), support single-instance handoff via WM_COPYDATA (when SingleInstance=1), enumerate supported WIC image extensions in the folder with Windows natural sorting (StrCmpLogicalW), and decode images to 32bppPBGRA with automatic EXIF orientation.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -38,6 +38,7 @@ Parse CLI file or folder path (full Unicode/Cyrillic support), enumerate support
 - [ ] #2 Enumerates system-supported WIC image formats sorted naturally via StrCmpLogicalW
 - [ ] #3 Automatically corrects EXIF orientation (rotations and flips)
 - [ ] #4 Handles corrupt or unreadable files gracefully without crashing
+- [ ] #5 Single-instance mode forwards new CLI paths to an already-open GlanceView window via WM_COPYDATA and brings it to front
 <!-- AC:END -->
 
 ## Definition of Done
