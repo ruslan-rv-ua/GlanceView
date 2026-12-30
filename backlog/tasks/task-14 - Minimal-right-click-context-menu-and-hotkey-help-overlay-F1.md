@@ -4,17 +4,22 @@ title: Minimal right-click context menu and hotkey help overlay (F1)
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:55Z'
+updated_date: '2026-12-30T19:15:52Z'
+field_updated_at:
+  content: '2026-12-30T19:15:52.609Z'
 labels:
   - v0.2
   - ui
 milestone: m-1
 dependencies:
   - TASK-6
+  - TASK-8
+  - TASK-9
 documentation:
   - doc-1
 priority: low
 type: feature
-ordinal: 14000
+ordinal: 13000
 workflow_history:
   - at: '2026-12-30T19:11:56Z'
     status: To Do

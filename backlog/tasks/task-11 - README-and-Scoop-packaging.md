@@ -4,6 +4,9 @@ title: README and Scoop packaging
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:33Z'
+updated_date: '2026-12-30T19:15:53Z'
+field_updated_at:
+  content: '2026-12-30T19:15:53.232Z'
 labels:
   - v0.2
   - docs
@@ -11,13 +14,19 @@ labels:
 milestone: m-1
 dependencies:
   - TASK-7
+  - TASK-8
+  - TASK-9
+  - TASK-12
+  - TASK-13
+  - TASK-14
+  - TASK-15
 documentation:
   - doc-1
 decisions:
   - decision-2
 priority: low
 type: chore
-ordinal: 11000
+ordinal: 15000
 workflow_history:
   - at: '2026-12-30T19:07:33Z'
     status: To Do

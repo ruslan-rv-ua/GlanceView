@@ -15,7 +15,7 @@ documentation:
   - doc-1
 priority: medium
 type: feature
-ordinal: 12000
+ordinal: 11000
 workflow_history:
   - at: '2026-12-30T19:11:54Z'
     status: To Do

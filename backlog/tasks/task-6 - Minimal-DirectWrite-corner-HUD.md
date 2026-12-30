@@ -4,19 +4,23 @@ title: Minimal DirectWrite corner HUD
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:28Z'
+updated_date: '2026-12-30T19:15:51Z'
+field_updated_at:
+  content: '2026-12-30T19:15:51.963Z'
 labels:
   - mvp
   - hud
 milestone: m-0
 dependencies:
   - TASK-4
+  - TASK-5
 documentation:
   - doc-1
 decisions:
   - decision-1
 priority: medium
 type: feature
-ordinal: 6000
+ordinal: 7000
 workflow_history:
   - at: '2026-12-30T19:07:29Z'
     status: To Do

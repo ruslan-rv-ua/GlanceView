@@ -14,7 +14,7 @@ documentation:
   - doc-1
 priority: low
 type: enhancement
-ordinal: 15000
+ordinal: 14000
 workflow_history:
   - at: '2026-12-30T19:11:57Z'
     status: To Do
