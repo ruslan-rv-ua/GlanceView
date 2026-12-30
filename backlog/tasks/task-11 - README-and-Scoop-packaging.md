@@ -4,9 +4,9 @@ title: README and Scoop packaging
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:33Z'
-updated_date: '2026-12-30T19:15:53Z'
+updated_date: '2026-12-30T19:18:15Z'
 field_updated_at:
-  content: '2026-12-30T19:15:53.232Z'
+  content: '2026-12-30T19:18:15.564Z'
 labels:
   - v0.2
   - docs
@@ -43,3 +43,9 @@ Write user-facing README.md (features, hotkeys, glanceview.ini reference, Total 
 - [ ] #1 README.md clearly documents controls, configuration, and build steps
 - [ ] #2 Scoop manifest installs GlanceView cleanly with shim and persisted glanceview.ini
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 README and Scoop manifest reviewed and tested locally
+- [ ] #2 Merged cleanly into develop via git flow
+<!-- DOD:END -->

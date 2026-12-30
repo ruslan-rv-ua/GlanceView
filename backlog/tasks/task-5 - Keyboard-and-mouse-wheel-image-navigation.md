@@ -4,6 +4,9 @@ title: Keyboard and mouse wheel image navigation
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:28Z'
+updated_date: '2026-12-30T19:18:32Z'
+field_updated_at:
+  content: '2026-12-30T19:18:32.910Z'
 labels:
   - mvp
   - navigation
@@ -34,3 +37,10 @@ Support fast switching between images in the folder via mouse wheel (when LMB is
 - [ ] #2 Left/Right, Space/Backspace, and Home/End navigate images cleanly
 - [ ] #3 Wrap-around looping works when enabled and stops at ends when disabled
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
+- [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
+- [ ] #3 Merged cleanly into develop via git flow
+<!-- DOD:END -->

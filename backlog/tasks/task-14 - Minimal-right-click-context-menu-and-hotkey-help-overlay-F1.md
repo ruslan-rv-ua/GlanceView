@@ -4,9 +4,9 @@ title: Minimal right-click context menu and hotkey help overlay (F1)
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:55Z'
-updated_date: '2026-12-30T19:15:52Z'
+updated_date: '2026-12-30T19:18:37Z'
 field_updated_at:
-  content: '2026-12-30T19:15:52.609Z'
+  content: '2026-12-30T19:18:37.962Z'
 labels:
   - v0.2
   - ui
@@ -17,6 +17,8 @@ dependencies:
   - TASK-9
 documentation:
   - doc-1
+decisions:
+  - decision-1
 priority: low
 type: feature
 ordinal: 13000
@@ -37,3 +39,10 @@ Provide a native Win32 context menu on right-click (Copy image, Copy path, Open 
 - [ ] #2 F1 toggles a concise DirectWrite hotkey cheatsheet overlay
 - [ ] #3 Zero persistent UI chrome added to normal viewing mode
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
+- [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
+- [ ] #3 Merged cleanly into develop via git flow
+<!-- DOD:END -->

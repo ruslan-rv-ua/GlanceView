@@ -3,6 +3,10 @@ backlog_data_version: "v2.0.2"
 default_status: "To Do"
 statuses: ["To Do", "In Progress", "Done"]
 labels: []
+definition_of_done:
+  - "Release build (CMake + Ninja) succeeds cleanly with zero warnings"
+  - "Manually verified on real images (including Unicode/Cyrillic paths)"
+  - "Merged cleanly into develop via git flow"
 date_format: "yyyy-mm-dd"
 max_column_width: 20
 auto_open_browser: true

@@ -4,6 +4,9 @@ title: Background prefetch cache for adjacent images
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:32Z'
+updated_date: '2026-12-30T19:18:36Z'
+field_updated_at:
+  content: '2026-12-30T19:18:36.078Z'
 labels:
   - v0.2
   - performance
@@ -34,3 +37,10 @@ Pre-decode previous and next images on a lightweight background worker thread so
 - [ ] #2 Cancels stale decode jobs promptly when user scrolls rapidly
 - [ ] #3 Keeps memory footprint bounded (e.g. current + prev + next only)
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
+- [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
+- [ ] #3 Merged cleanly into develop via git flow
+<!-- DOD:END -->

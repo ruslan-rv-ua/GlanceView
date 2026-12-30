@@ -4,6 +4,9 @@ title: Open in Explorer (F3) and live folder file watcher
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:56Z'
+updated_date: '2026-12-30T19:18:38Z'
+field_updated_at:
+  content: '2026-12-30T19:18:38.575Z'
 labels:
   - v0.2
   - files
@@ -12,6 +15,8 @@ dependencies:
   - TASK-5
 documentation:
   - doc-1
+decisions:
+  - decision-1
 priority: low
 type: enhancement
 ordinal: 14000
@@ -31,3 +36,10 @@ Allow revealing the current file in Windows Explorer (F3) and monitor the open d
 - [ ] #1 F3 opens Windows Explorer with the current image selected
 - [ ] #2 Externally added or deleted images in the current folder refresh the list without disrupting current view
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
+- [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
+- [ ] #3 Merged cleanly into develop via git flow
+<!-- DOD:END -->

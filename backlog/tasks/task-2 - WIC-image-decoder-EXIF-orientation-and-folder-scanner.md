@@ -4,6 +4,9 @@ title: WIC image decoder, EXIF orientation, and folder scanner
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:25Z'
+updated_date: '2026-12-30T19:18:31Z'
+field_updated_at:
+  content: '2026-12-30T19:18:31.030Z'
 labels:
   - mvp
   - wic
@@ -36,3 +39,10 @@ Parse CLI file or folder path (full Unicode/Cyrillic support), enumerate support
 - [ ] #3 Automatically corrects EXIF orientation (rotations and flips)
 - [ ] #4 Handles corrupt or unreadable files gracefully without crashing
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
+- [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
+- [ ] #3 Merged cleanly into develop via git flow
+<!-- DOD:END -->

@@ -4,9 +4,9 @@ title: Minimal DirectWrite corner HUD
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:28Z'
-updated_date: '2026-12-30T19:15:51Z'
+updated_date: '2026-12-30T19:18:33Z'
 field_updated_at:
-  content: '2026-12-30T19:15:51.963Z'
+  content: '2026-12-30T19:18:33.536Z'
 labels:
   - mvp
   - hud
@@ -38,3 +38,10 @@ Render a subtle semi-transparent HUD overlay in the corner using DirectWrite sho
 - [ ] #2 Toggles visibility with the I key
 - [ ] #3 Cleanly legible on both bright and dark images without cluttering the viewport
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
+- [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
+- [ ] #3 Merged cleanly into develop via git flow
+<!-- DOD:END -->

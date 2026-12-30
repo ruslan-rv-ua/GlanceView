@@ -4,6 +4,9 @@ title: Animated GIF playback via native WIC frames
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:58Z'
+updated_date: '2026-12-30T19:18:40Z'
+field_updated_at:
+  content: '2026-12-30T19:18:40.449Z'
 labels:
   - v0.3
   - wic
@@ -34,3 +37,10 @@ Decode multi-frame GIF files using native WIC frame metadata (frame delay and di
 - [ ] #1 Multi-frame GIFs animate smoothly at their declared frame delays
 - [ ] #2 Hold-to-zoom works seamlessly while GIF is playing
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
+- [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
+- [ ] #3 Merged cleanly into develop via git flow
+<!-- DOD:END -->

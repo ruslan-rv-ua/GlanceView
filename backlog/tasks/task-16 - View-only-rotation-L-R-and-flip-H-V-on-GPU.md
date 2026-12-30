@@ -4,6 +4,9 @@ title: View-only rotation (L/R) and flip (H/V) on GPU
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:57Z'
+updated_date: '2026-12-30T19:18:39Z'
+field_updated_at:
+  content: '2026-12-30T19:18:39.194Z'
 labels:
   - v0.3
   - direct2d
@@ -34,3 +37,10 @@ Support instant 90-degree clockwise/counter-clockwise rotation (R/L) and horizon
 - [ ] #2 H and V flip view horizontally/vertically; zoom and pan respect active transform
 - [ ] #3 Original image file on disk is never modified
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
+- [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
+- [ ] #3 Merged cleanly into develop via git flow
+<!-- DOD:END -->

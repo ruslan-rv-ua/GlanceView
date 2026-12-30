@@ -4,6 +4,9 @@ title: Delete current image to Recycle Bin (Del)
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:30Z'
+updated_date: '2026-12-30T19:18:34Z'
+field_updated_at:
+  content: '2026-12-30T19:18:34.781Z'
 labels:
   - v0.2
   - files
@@ -12,6 +15,8 @@ dependencies:
   - TASK-5
 documentation:
   - doc-1
+decisions:
+  - decision-1
 priority: medium
 type: feature
 ordinal: 8000
@@ -32,3 +37,10 @@ Allow pressing Delete to send the current image to Windows Recycle Bin and seaml
 - [ ] #2 Updates folder list and displays next/previous image automatically
 - [ ] #3 Closes or shows clean empty state if last image in folder is deleted
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
+- [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
+- [ ] #3 Merged cleanly into develop via git flow
+<!-- DOD:END -->

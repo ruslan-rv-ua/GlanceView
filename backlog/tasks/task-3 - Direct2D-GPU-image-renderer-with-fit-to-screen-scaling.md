@@ -4,9 +4,9 @@ title: Direct2D GPU image renderer with fit-to-screen scaling
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:26Z'
-updated_date: '2026-12-30T19:15:51Z'
+updated_date: '2026-12-30T19:18:31Z'
 field_updated_at:
-  content: '2026-12-30T19:15:51.294Z'
+  content: '2026-12-30T19:18:31.661Z'
 labels:
   - mvp
   - direct2d
@@ -38,3 +38,10 @@ Render decoded WIC bitmaps via Direct2D hardware render target centered on a dar
 - [ ] #2 Does not upscale small images above 100% by default (respects config)
 - [ ] #3 Handles window resize, DPI changes, and device-lost recovery cleanly
 <!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
+- [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
+- [ ] #3 Merged cleanly into develop via git flow
+<!-- DOD:END -->
