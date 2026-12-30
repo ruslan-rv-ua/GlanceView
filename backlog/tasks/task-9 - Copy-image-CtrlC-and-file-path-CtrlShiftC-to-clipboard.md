@@ -4,19 +4,23 @@ title: Copy image (Ctrl+C) and file path (Ctrl+Shift+C) to clipboard
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:31Z'
-updated_date: '2026-12-30T19:27:21Z'
+updated_date: '2026-12-30T23:07:00Z'
 field_updated_at:
-  content: '2026-12-30T19:27:21.266Z'
+  content: '2026-12-30T23:07:00.751Z'
+  labels: '2026-12-30T23:07:00.751Z'
 labels:
-  - v0.2
   - clipboard
 milestone: m-1
 dependencies:
-  - TASK-2
+  - TASK-3
+  - TASK-5
 documentation:
   - doc-1
+  - doc-2
 decisions:
   - decision-1
+  - decision-3
+  - decision-6
 priority: medium
 type: feature
 ordinal: 9000
@@ -28,19 +32,23 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Support copying the currently displayed image bitmap (CF_DIB/CF_DIBV5) with Ctrl+C and full Unicode file path (CF_UNICODETEXT) with Ctrl+Shift+C.
+Users paste photos into chats and editors and paths into other programs. The program keeps pixels only on the GPU (decision-6) and in premultiplied form, so copying needs a new decode and a conversion; otherwise semi-transparent edges turn dark.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Ctrl+C copies current image to clipboard and pastes cleanly into Paint/Telegram/browsers
-- [ ] #2 Ctrl+Shift+C copies full Unicode path of current file to clipboard
+- [ ] #1 Ctrl+C puts the image at original resolution on the clipboard as CF_DIBV5 and in the registered PNG format; it pastes correctly into Paint, Telegram and a browser
+- [ ] #2 Transparency is converted from premultiplied to straight alpha; covered by CTest
+- [ ] #3 The image is decoded again on the worker, and the window stays responsive meanwhile
+- [ ] #4 Ctrl+Shift+C copies the full Unicode path as CF_UNICODETEXT
+- [ ] #5 Both shortcuts work in the Ukrainian layout; when no image is shown, they do nothing
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
-- [ ] #3 Merged cleanly into develop via git flow
-- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
+- [ ] #3 All CTest unit tests pass (ctest --output-on-failure)
+- [ ] #4 Branch is rebased on develop without conflicts and ready for git flow feature finish
+- [ ] #5 README.md and CHANGELOG.md updated where users are affected: user-visible changes only (no tooling, test, CI or build details)
 <!-- DOD:END -->

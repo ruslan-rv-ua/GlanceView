@@ -4,11 +4,11 @@ title: EXIF and file metadata detail overlay
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:58Z'
-updated_date: '2026-12-30T19:27:25Z'
+updated_date: '2026-12-30T23:07:08Z'
 field_updated_at:
-  content: '2026-12-30T19:27:25.732Z'
+  content: '2026-12-30T23:07:08.196Z'
+  labels: '2026-12-30T23:07:08.196Z'
 labels:
-  - v0.3
   - exif
   - hud
 milestone: m-2
@@ -16,6 +16,7 @@ dependencies:
   - TASK-6
 documentation:
   - doc-1
+  - doc-2
 decisions:
   - decision-1
   - decision-3
@@ -44,6 +45,7 @@ Read EXIF metadata via WIC (camera model, focal length, ISO, shutter, aperture, 
 <!-- DOD:BEGIN -->
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
-- [ ] #3 Merged cleanly into develop via git flow
-- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
+- [ ] #3 All CTest unit tests pass (ctest --output-on-failure)
+- [ ] #4 Branch is rebased on develop without conflicts and ready for git flow feature finish
+- [ ] #5 README.md and CHANGELOG.md updated where users are affected: user-visible changes only (no tooling, test, CI or build details)
 <!-- DOD:END -->

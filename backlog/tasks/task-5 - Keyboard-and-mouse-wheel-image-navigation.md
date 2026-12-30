@@ -4,11 +4,11 @@ title: Keyboard and mouse wheel image navigation
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:28Z'
-updated_date: '2026-12-30T19:30:47Z'
+updated_date: '2026-12-30T23:06:57Z'
 field_updated_at:
-  content: '2026-12-30T19:30:47.407Z'
+  content: '2026-12-30T23:06:57.022Z'
+  labels: '2026-12-30T23:06:57.022Z'
 labels:
-  - mvp
   - navigation
 milestone: m-0
 dependencies:
@@ -19,6 +19,7 @@ documentation:
 decisions:
   - decision-1
   - decision-3
+  - decision-5
 priority: high
 type: feature
 ordinal: 6000
@@ -30,20 +31,23 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Support fast switching between images in the folder via mouse wheel (when LMB is not held) and keyboard shortcuts with configurable wrap-around looping.
+Flipping through a folder must be fast and predictable with a mouse, a touchpad and any keyboard layout. Touchpads send many small wheel deltas, a held key repeats faster than large photos can be decoded, and letter shortcuts break in the Ukrainian layout if characters are used instead of key codes.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Mouse wheel up/down switches previous/next image when LMB is not held
-- [ ] #2 Left/Right, Space/Backspace, and Home/End navigate images cleanly
-- [ ] #3 Wrap-around looping works when enabled and stops at ends when disabled
+- [ ] #1 Wheel up, Left, Backspace and PgUp show the previous image; wheel down, Right, Space and PgDn the next one; Home and End the first and last one
+- [ ] #2 Wheel deltas are accumulated to 120 units per step, the remainder is dropped when the direction changes, and the horizontal wheel is ignored; covered by CTest
+- [ ] #3 Shortcuts are mapped from virtual key codes in command_map, covered by CTest, and work in the Ukrainian layout
+- [ ] #4 Holding an arrow key moves through the list without freezing: only the last requested image is decoded, and Esc responds at once
+- [ ] #5 Looping works when LoopFolder=1 and stops at the ends when it is 0
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
-- [ ] #3 Merged cleanly into develop via git flow
-- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
+- [ ] #3 All CTest unit tests pass (ctest --output-on-failure)
+- [ ] #4 Branch is rebased on develop without conflicts and ready for git flow feature finish
+- [ ] #5 README.md and CHANGELOG.md updated where users are affected: user-visible changes only (no tooling, test, CI or build details)
 <!-- DOD:END -->

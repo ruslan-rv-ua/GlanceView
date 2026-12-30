@@ -4,11 +4,11 @@ title: Minimal DirectWrite corner HUD
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:28Z'
-updated_date: '2026-12-30T19:30:47Z'
+updated_date: '2026-12-30T23:06:57Z'
 field_updated_at:
-  content: '2026-12-30T19:30:47.741Z'
+  content: '2026-12-30T23:06:57.956Z'
+  labels: '2026-12-30T23:06:57.956Z'
 labels:
-  - mvp
   - hud
 milestone: m-0
 dependencies:
@@ -19,6 +19,7 @@ documentation:
   - doc-2
 decisions:
   - decision-1
+  - decision-6
 priority: medium
 type: feature
 ordinal: 7000
@@ -35,15 +36,18 @@ Render a subtle semi-transparent HUD overlay in the corner using DirectWrite sho
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Displays filename, index/total (e.g. 1 / 24), resolution, and active zoom factor while zooming
-- [ ] #2 Toggles visibility with the I key
-- [ ] #3 Cleanly legible on both bright and dark images without cluttering the viewport
+- [ ] #1 Displays filename, index/total (e.g. 1 / 24), original resolution, and the scale in percent of real pixels while zooming
+- [ ] #2 The index appears once the folder scan has finished
+- [ ] #3 The mark ↓ is shown next to the resolution when the image was reduced to the GPU limit
+- [ ] #4 Toggles visibility with the I key in any keyboard layout; ShowHud sets the initial state
+- [ ] #5 Legible on both bright and dark images, with text size following the monitor DPI
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
 - [ ] #2 Manually verified on real images (including Unicode/Cyrillic paths)
-- [ ] #3 Merged cleanly into develop via git flow
-- [ ] #4 All CTest unit tests pass (ctest --output-on-failure)
+- [ ] #3 All CTest unit tests pass (ctest --output-on-failure)
+- [ ] #4 Branch is rebased on develop without conflicts and ready for git flow feature finish
+- [ ] #5 README.md and CHANGELOG.md updated where users are affected: user-visible changes only (no tooling, test, CI or build details)
 <!-- DOD:END -->
