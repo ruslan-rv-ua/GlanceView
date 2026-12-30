@@ -1,30 +1,39 @@
 ---
+updated_date: '2026-12-30T23:03:02Z'
+title: Use portable INI configuration with our own UTF-8 parser (glanceview.ini)
 id: decision-2
-title: Use portable Win32 INI configuration (glanceview.ini)
 date: '2026-12-30T19:07:00Z'
 status: accepted
 ---
 ## Context
 
 <!-- SECTION:CONTEXT:BEGIN -->
-GlanceView needs simple, human-editable settings (zoom factor, loop, HUD visibility, background color) compatible with Scoop persist without bloating the binary with JSON/TOML parser dependencies.
+GlanceView needs simple, human-editable settings compatible with Scoop persist, without a JSON/TOML dependency. `GetPrivateProfileString` does not read UTF-8 and can only be tested through real files. GlanceView never writes its configuration.
 <!-- SECTION:CONTEXT:END -->
 
 ## Decision
 
 <!-- SECTION:DECISION:BEGIN -->
-Store configuration in a portable glanceview.ini next to GlanceView.exe, read via Win32 INI APIs (or minimal UTF-8 INI reader), with fallback to %APPDATA%\GlanceView\glanceview.ini when the app directory is read-only. Built-in defaults apply when no file exists.
+Store configuration in a portable `glanceview.ini`, encoded in UTF-8 (with or without BOM), and read it with our own small parser in `glanceview_core`. The Win32 INI functions are not used.
+
+- Interface: a pure function `parse(std::string_view) -> Config + warnings`. File reading and path lookup are separate, and the candidate paths are passed in, so both are testable.
+- Lookup order, first existing file wins: `<exe folder>\glanceview.ini`, then `%APPDATA%\GlanceView\glanceview.ini`, then built-in defaults. Files are not merged. Write access to the folder is never checked.
+- An empty file (for example one created by Scoop persist) means defaults.
+- Section and key names are case-insensitive. Unknown keys produce a warning and are ignored.
+- An invalid or out-of-range value produces a warning and falls back to the default of that key only. The key table is in doc-1 §3.6.
+- Numbers are parsed with `std::from_chars`, so the decimal separator is always a dot whatever the locale.
+- Warnings go to `OutputDebugString`; they never block startup.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences
 
 <!-- SECTION:CONSEQUENCES:BEGIN -->
-Positive: zero parser dependencies, trivial manual editing, native Scoop persist compatibility. Negative: flat section/key structure only (sufficient for GlanceView's minimal scope).
+Positive: zero parser dependencies, unit tests without files, predictable behaviour under any locale, native Scoop persist compatibility. Negative: we own a small parser; flat section/key structure only (sufficient for the minimal scope).
 <!-- SECTION:CONSEQUENCES:END -->
 
 ## Alternatives
 
 <!-- SECTION:ALTERNATIVES:BEGIN -->
-JSON or TOML file next to exe (adds parser dependency without real benefit for <15 flat settings); hardcoded defaults with no config file.
+Win32 INI API: no UTF-8 support, hard to test. JSON or TOML next to the exe: adds a parser dependency without real benefit for fewer than 15 flat settings. Hardcoded defaults with no config file.
 <!-- SECTION:ALTERNATIVES:END -->
 

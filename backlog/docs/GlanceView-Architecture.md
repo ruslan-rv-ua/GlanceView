@@ -2,6 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
+updated_date: '2026-12-30T23:07:56Z'
 labels:
   - architecture
   - spec
@@ -9,61 +10,135 @@ labels:
 # GlanceView — Architecture & Module Layout
 
 ## 1. Design Goals
-- **Sub-50 ms cold start:** minimal Win32 startup path, no heavy initialization before first paint.
-- **Strict core / UI separation:** all testable logic lives in `glanceview_core` (zero `HWND` or Direct2D coupling), enabling fast CTest TDD (`< 1 s`).
-- **RAII everywhere:** thin `ComPtr`-style smart wrappers for WIC / Direct2D / DirectWrite interfaces; no manual leak-prone `Release()` chains.
-- **Single standalone executable:** statically linked MinGW-w64 runtime (`-static-libgcc -static-libstdc++ -static`), linking only standard Windows system DLLs (`user32`, `gdi32`, `ole32`, `shlwapi`, `shell32`, `d2d1`, `dwrite`, `windowscodecs`).
+- **Fast start:** the window appears before Direct2D, decoding and the folder scan. Metrics and targets are in doc-1 §2.
+- **Strict core / UI separation:** all testable logic, including the interaction state machine, lives in `glanceview_core` (zero `HWND` or Direct2D coupling), enabling fast CTest TDD.
+- **RAII everywhere:** `Microsoft::WRL::ComPtr` (`<wrl/client.h>`) for COM interfaces; no own wrappers and no manual `Release()` chains.
+- **Single standalone executable:** static runtime via `-static` (this covers libgcc, libstdc++ and winpthread, which `std::thread` uses), linking only DLLs that are part of Windows. The allowed list is in the Build Guide.
 
 ## 2. Repository Directory Layout
 ```text
 GlanceView/
 ├── CMakeLists.txt
-├── .gitattributes
-├── .gitignore
-├── AGENTS.md
-├── LICENSE
-├── README.md
-├── CHANGELOG.md
-├── backlog/                    # PRD, Architecture, ADRs, Milestones, Tasks, Drafts
+├── CMakePresets.json           # release / debug presets for MSYS2 UCRT64
+├── AGENTS.md, README.md, CHANGELOG.md, LICENSE, .gitattributes, .gitignore
+├── .github/workflows/ci.yml    # build, tests, import and size checks
+├── backlog/                    # PRD, Architecture, Build Guide, decisions, milestones, tasks, drafts
+├── scripts/
+│   └── measure-startup.ps1         # T_window / T_image, median of 20 launches
 ├── src/
 │   ├── core/                   # glanceview_core static library (TDD via CTest)
-│   │   ├── config.h / .cpp         # glanceview.ini parser, defaults, path resolution
-│   │   ├── folder_list.h / .cpp    # folder scanning, WIC extension filter, StrCmpLogicalW sort, navigation
-│   │   ├── viewport.h / .cpp       # fit-to-screen, cursor-anchored zoom, proportional & 1:1 pan clamping
-│   │   ├── image_data.h            # decoded 32bppPBGRA pixel buffer + metadata (width, height, format)
-│   │   └── wic_loader.h / .cpp     # WIC decoding + automatic EXIF orientation transform
+│   │   ├── config.h / .cpp             # INI text → Config + warnings; lookup over given paths
+│   │   ├── launch_args.h / .cpp        # command line → target path and options
+│   │   ├── folder_list.h / .cpp        # folder scan, extension list, StrCmpLogicalW sort, navigation
+│   │   ├── viewport.h / .cpp           # fit and loupe geometry in physical pixels
+│   │   ├── hold_zoom_controller.h / .cpp # loupe state machine: events in, view state out
+│   │   ├── wheel_accumulator.h / .cpp  # wheel deltas → whole steps
+│   │   ├── command_map.h / .cpp        # virtual key + modifiers → command
+│   │   ├── image_data.h                # decoded 32bppPBGRA buffer + original size, format, reduced flag
+│   │   ├── wic_loader.h / .cpp         # WIC decoding to a requested size + EXIF orientation
+│   │   └── decode_worker.h / .cpp      # one worker thread, generation numbers, result callback
 │   ├── ui/                     # thin Win32 + Direct2D + DirectWrite shell (GlanceView.exe)
-│   │   ├── main.cpp                # wWinMain, COM init, CLI args, single-instance WM_COPYDATA handoff
-│   │   ├── app_window.h / .cpp     # WndProc, fullscreen/windowed toggle, cursor auto-hide, input routing
-│   │   ├── d2d_renderer.h / .cpp   # Direct2D render target, checkerboard/bg, image draw, error screen, device-lost recovery
-│   │   └── hud_renderer.h / .cpp   # DirectWrite minimal corner HUD & F1/Tab overlays
+│   │   ├── main.cpp                    # wWinMain, startup order, startup trace
+│   │   ├── app_window.h / .cpp         # WndProc, monitor choice, fullscreen toggle, cursor hiding
+│   │   ├── d2d_renderer.h / .cpp       # render target, image, error and empty screens, device loss
+│   │   └── hud_renderer.h / .cpp       # DirectWrite corner HUD
 │   └── resources/
-│       ├── app.manifest            # PerMonitorV2 DPI awareness + UTF-8/common controls
-│       ├── glanceview.rc           # Icon, manifest, and Windows Version Info
-│       └── glanceview.ico          # App icon (v0.2)
+│       ├── app.manifest                # PerMonitorV2, longPathAware, supportedOS Windows 10/11
+│       ├── glanceview.rc               # manifest and version info (v0.1), icon (v0.2)
+│       └── glanceview.ico              # app icon (v0.2)
 └── tests/                      # glanceview_tests.exe (CTest, never bundled in release exe)
-    ├── test_runner.h               # Minimal zero-dependency assertion & test registry
-    ├── test_main.cpp
-    ├── test_config.cpp
-    ├── test_folder_list.cpp
-    ├── test_viewport.cpp
-    └── test_wic_loader.cpp
+    ├── test_runner.h, test_main.cpp    # minimal test registry, --run <name>
+    ├── test_*.cpp                      # one file per core module
+    └── data/                           # EXIF orientations 1–8, corrupt JPEG, PNG with alpha, GIF with a
+                                        # partial first frame, Cyrillic file name
 ```
 
-## 3. Core Data Flow
-1. **`wWinMain`** loads `Config` (`glanceview.ini` or defaults) and parses CLI arguments (`CommandLineToArgvW`).
-2. If `SingleInstance=1` and an existing GlanceView window is found (via named mutex + window class), forward the target path via `WM_COPYDATA` and exit immediately.
-3. **`FolderList`** resolves the target file/folder, enumerates sibling WIC-supported images sorted with `StrCmpLogicalW`, and tracks the active index.
-4. **`WicLoader`** decodes the active image to premultiplied `32bppPBGRA` with EXIF orientation applied; failures return a typed error (never crash) so `D2DRenderer` displays a clean centered error message while keeping navigation active.
-5. **`Viewport`** computes all display rectangles purely in floating-point DIPs/pixels:
-   - **Normal mode:** centered fit-to-screen (optionally capping at 100% if `UpscaleSmallImages=0`).
-   - **Hold-to-zoom (`LMB` down):** anchors the image point directly under the cursor at `ZoomFactor` (default `3.0×`).
-   - **Proportional pan (`PanMode=Proportional`):** maps cursor movement smoothly across the full scrollable image extent so one screen sweep reaches every corner; clamped to image bounds.
-   - **Direct pan (`PanMode=Direct`):** classic 1:1 pixel grab-and-drag; clamped to image bounds.
-   - **Release (`LMB` up / `WM_CAPTURECHANGED`):** snaps immediately back to fit-to-screen.
-6. **`D2DRenderer`** uploads the `ImageData` buffer to an `ID2D1Bitmap` and draws using the rectangle produced by `Viewport`, followed by `HudRenderer` if enabled.
+The manifest contains nothing else: UTF-8 code page and common controls v6 are not needed, because only wide-character APIs are used and v6 would load another DLL. MinGW does not embed a manifest by itself, so `glanceview.rc` must include it (`1 24 "app.manifest"`).
 
-## 4. Error Handling & Resilience
-- **Corrupt / missing codec:** render centered message (`Cannot open: <filename>`) on the dark background; navigation (`←`/`→`/wheel) and `Esc` remain responsive.
-- **Direct2D device lost (`D2DERR_RECREATE_TARGET`):** discard device-dependent resources (`ID2D1HwndRenderTarget`, `ID2D1Bitmap`, brushes) and recreate transparently on next `WM_PAINT`.
-- **Window resize / DPI change (`WM_SIZE`, `WM_DPICHANGED`):** resize render target, update DPI, recompute `Viewport` without re-decoding the image from disk.
+## 3. Core Data Flow
+
+### 3.1 Startup order
+1. `wWinMain` remembers the foreground window (for monitor choice), parses arguments and loads `Config`.
+2. Create and show the window, filled with `BackgroundColor`. **`T_window` ends here.**
+3. Start the decode worker with the opened file at screen size.
+4. Initialize Direct2D and DirectWrite on the UI thread.
+5. Show the first frame. **`T_image` ends here.**
+6. Then: full-resolution decode, folder scan.
+
+When a folder is opened, its scan runs before step 5, on the worker.
+
+### 3.2 Threads (`decision-5`)
+| Thread | Does | Never does |
+|---|---|---|
+| UI | messages, state machine, Direct2D, upload to the GPU | decoding, folder scan, waiting for the worker |
+| Worker (one) | WIC decoding, folder scan; own COM initialization and WIC factory | access to the window except `PostMessage` |
+
+Every request has a generation number that grows with each navigation. A new request replaces the waiting one. The UI drops results of an older generation. Results arrive as `WM_APP_DECODED` and `WM_APP_FOLDER_READY`; if `PostMessage` fails, the worker frees the result itself. On exit the process does not wait for a running decode.
+
+### 3.3 Image lifecycle (`decision-6`)
+1. Decode to the fit size of the current window, apply EXIF orientation, premultiply → `ImageData`.
+2. Upload to `ID2D1Bitmap`, release the CPU buffer, draw.
+3. Decode the full resolution, or the largest size the GPU accepts (`reduced = true`, HUD shows `↓`), upload, replace the first bitmap.
+4. The geometry always uses the **original image size after orientation**, so replacing the bitmap does not move anything on screen.
+
+After a resize the fit view is drawn from the full-resolution bitmap; nothing is decoded again.
+
+### 3.4 Input
+`app_window` translates messages into core calls and draws the resulting state:
+
+- `WM_KEYDOWN` / `WM_SYSKEYDOWN` → `command_map` (virtual key codes, never `WM_CHAR`). The `WM_SYSCHAR` that follows `Alt+Enter` (it would beep) and the `WM_SYSKEYDOWN` of `F10` (it would open the menu loop) are consumed.
+- `WM_MOUSEWHEEL` → `wheel_accumulator`: deltas are summed to 120 units per step; the remainder is reset when the direction changes. `WM_MOUSEHWHEEL` is ignored.
+- `WM_LBUTTONDOWN` → `SetCapture` and `hold_zoom_controller.press`. `WM_LBUTTONUP`, `WM_CAPTURECHANGED`, `WM_CANCELMODE` and `WM_KILLFOCUS` end the hold; repeated end events are harmless.
+- The cursor is hidden through `WM_SETCURSOR` with `SetCursor(nullptr)`, not through the `ShowCursor` counter.
+
+## 4. Loupe Geometry
+
+All values are in **physical pixels**; the render target DPI is fixed at 96 (`decision-4`). A scale of `1.0` means one image pixel per device pixel.
+
+### 4.1 Formulas
+```text
+fit    = min(W / imageW, H / imageH);  if UpscaleSmallImages=0: fit = min(fit, 1.0)
+s      = max(fit * ZoomFactor, 1.0)                       // scale at the start of a hold
+s'     = clamp(s * 1.25^n, 1.5*fit, max(10*fit, 1.0))     // after n wheel steps while holding
+```
+For each axis separately (shown for x):
+```text
+w   = fit * imageW;   x0 = (W - w) / 2                    // image rectangle in the fit view
+S   = s * imageW                                          // enlarged size
+c   = cursor position in the client area
+f   = clamp((c - x0) / w, 0, 1)                           // part of the image under the cursor
+off = S <= W ? (S - W) / 2                                // centered, no pan
+             : clamp(f * S - c, 0, S - W)
+```
+The enlarged image is drawn from `-off` to `-off + S`.
+
+Properties:
+- The image point under the cursor stays there, unless clamping to the image bounds prevents it.
+- Moving the cursor across the image in the fit view reaches both edges of the enlarged image.
+- A click in the empty margin behaves like a click on the nearest image edge.
+- `off` depends only on the current cursor position and scale, so there is no accumulated error and the wheel keeps the anchor.
+
+### 4.2 Test cases
+Window 1920×1080, `ZoomFactor=3`, `UpscaleSmallImages=0`.
+
+| # | Image | Input | Expected |
+|---|---|---|---|
+| 1 | 8000×4500 | press at x = 960 | `fit` 0.24, `s` 1.0 (not 0.72), `off.x` 3040 |
+| 2 | 8000×4500 | cursor at x = 0 / x = 1920 | `off.x` 0 / 6080 |
+| 3 | 800×600 | press at x = 960 | `fit` 1.0, `s` 3.0, `off.x` 240 |
+| 4 | 800×600 | cursor at image edges x = 560 / x = 1360 | `off.x` 0 / 480 |
+| 5 | 800×600 | press in the margin, x = 100 | `off.x` 0 |
+| 6 | 1000×4000 | press at (960, 540) | `fit` 0.27, `s` 1.0, `off.x` −460 (centered), `off.y` 1460 |
+| 7 | 8000×4500 | press, 1 wheel step up | `s` 1.25, point under the cursor unchanged |
+| 8 | 8000×4500 | press, 20 steps up / 20 steps down | `s` 2.4 / 0.36 |
+| 9 | 40000×1000 | press, wheel up | `fit` 0.048, `s` stays 1.0 (upper limit) |
+| 10 | any | release, then press again | back to fit, then `s` at its start value |
+| 11 | any | lost capture without release | back to fit |
+| 12 | any | navigation command while holding | ignored |
+
+## 5. Error Handling & Resilience (`decision-7`)
+- **Decode failure:** `WicLoader` returns a typed error; the renderer shows `Cannot open: <filename>` on the background; navigation and `Esc` keep working. Out of memory is handled the same way.
+- **No images:** the renderer shows `No images — Esc to exit`.
+- **Direct2D device lost (`D2DERR_RECREATE_TARGET`):** drop device resources, recreate them and decode the current image again, because the CPU buffer is no longer kept.
+- **Resize / DPI / display change (`WM_SIZE`, `WM_DPICHANGED`, `WM_DISPLAYCHANGE`):** resize the render target and recompute the geometry; the render target DPI stays 96, only text sizes follow the monitor DPI.
+- No exception leaves the window procedure or the worker thread function.
