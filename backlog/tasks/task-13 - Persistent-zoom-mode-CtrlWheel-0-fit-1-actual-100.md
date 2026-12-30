@@ -1,0 +1,35 @@
+---
+id: TASK-13
+title: Persistent zoom mode (Ctrl+Wheel, +/-, 0 fit, 1 actual 100%)
+status: To Do
+assignee: []
+created_date: '2026-12-30T19:11:54Z'
+labels:
+  - v0.2
+  - zoom
+  - ux
+milestone: m-1
+dependencies:
+  - TASK-4
+documentation:
+  - doc-1
+priority: medium
+type: feature
+ordinal: 13000
+workflow_history:
+  - at: '2026-12-30T19:11:55Z'
+    status: To Do
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Add optional persistent zoom controls alongside temporary hold-to-zoom: Ctrl+Wheel or +/- for sticky zoom, 1 for 100% 1:1 original pixels, 0 to reset fit-to-screen, and LMB drag panning when zoomed.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Ctrl+Wheel and +/- zoom persistently around cursor; 0 resets to fit-to-screen
+- [ ] #2 Pressing 1 toggles 100% actual pixel size (1:1)
+- [ ] #3 Hold-to-zoom LMB behavior remains instant and unaffected when in fit-to-screen mode
+<!-- AC:END -->
