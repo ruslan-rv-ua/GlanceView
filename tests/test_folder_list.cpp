@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "core/folder_list.h"
+#include "temporary_folder.h"
 #include "test_runner.h"
 
 using namespace glanceview;
@@ -13,48 +14,6 @@ using namespace glanceview;
 namespace {
 
 using Names = std::vector<std::wstring>;
-
-// A folder in the temporary folder that is deleted with its files and subfolders after the test.
-class TemporaryFolder {
-public:
-    TemporaryFolder() {
-        wchar_t parent[MAX_PATH + 1]{};
-        CHECK(GetTempPathW(MAX_PATH + 1, parent) != 0);
-        // The parent may be given as a short 8.3 path; the names inside are what is tested.
-        path_ = std::wstring(parent) + L"GlanceView тест " + std::to_wstring(GetCurrentProcessId());
-        CHECK(CreateDirectoryW(path_.c_str(), nullptr));
-    }
-    ~TemporaryFolder() {
-        for (auto file = files_.rbegin(); file != files_.rend(); ++file) {
-            SetFileAttributesW(file->c_str(), FILE_ATTRIBUTE_NORMAL);
-            if (!DeleteFileW(file->c_str())) {
-                RemoveDirectoryW(file->c_str());
-            }
-        }
-        RemoveDirectoryW(path_.c_str());
-    }
-    TemporaryFolder(const TemporaryFolder&) = delete;
-    TemporaryFolder& operator=(const TemporaryFolder&) = delete;
-
-    const std::wstring& path() const { return path_; }
-    std::wstring path(const std::wstring& name) const { return path_ + L"\\" + name; }
-
-    void addFile(const std::wstring& name, DWORD attributes = FILE_ATTRIBUTE_NORMAL) {
-        const HANDLE file = CreateFileW(path(name).c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW,
-                                        attributes, nullptr);
-        CHECK(file != INVALID_HANDLE_VALUE);
-        CloseHandle(file);
-        files_.push_back(path(name));
-    }
-    void addFolder(const std::wstring& name) {
-        CHECK(CreateDirectoryW(path(name).c_str(), nullptr));
-        files_.push_back(path(name));
-    }
-
-private:
-    std::wstring path_;
-    std::vector<std::wstring> files_;
-};
 
 FolderList listed(const std::wstring& path) {
     FolderResult result = listTarget(path);

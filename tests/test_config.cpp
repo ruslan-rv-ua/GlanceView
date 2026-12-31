@@ -1,12 +1,18 @@
 #include <windows.h>
 
+#include <chrono>
 #include <clocale>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <vector>
 
 #include "core/config.h"
 #include "temporary_file.h"
+#include "temporary_folder.h"
 #include "test_runner.h"
 
 using namespace glanceview;
@@ -46,6 +52,63 @@ std::wstring temporaryFolder() {
 }
 
 const std::wstring kMissingFile = L"no such folder\\glanceview.ini";
+
+// Reads the changed text again: only the changed key may differ, and nothing else is reported.
+bool isReadBack(std::string_view text, bool showHud) {
+    const ParsedConfig before = parseConfig(text);
+    const ParsedConfig after =
+        parseConfig(changeConfigText(text, kShowHudKey, showHud ? "1" : "0"));
+    Config expected = before.config;
+    expected.showHud = showHud;
+    return after.config == expected && after.warnings.size() <= before.warnings.size();
+}
+
+void writeText(const std::wstring& path, std::string_view text) {
+    std::ofstream file(std::filesystem::path(path), std::ios::binary);
+    file << text;
+    file.close();
+    CHECK(file.good());
+}
+
+std::string readText(const std::wstring& path) {
+    std::ifstream file(std::filesystem::path(path), std::ios::binary);
+    CHECK(file.good());
+    return {std::istreambuf_iterator<char>(file), {}};
+}
+
+// The folder of the program and the one of %APPDATA%, without any settings file.
+class Installation {
+public:
+    Installation() {
+        folder_.addFolder(L"програма");
+        folder_.addFolder(L"appdata");
+    }
+
+    std::wstring program(const std::wstring& name) const {
+        return folder_.path(L"програма\\" + name);
+    }
+    std::wstring appData(const std::wstring& name = L"GlanceView\\glanceview.ini") const {
+        return folder_.path(L"appdata\\" + name);
+    }
+    void addConfigFolder() { folder_.addFolder(L"програма\\config"); }
+
+    ConfigPlaces places(const std::wstring& usedFile = {}) const {
+        return {program(L"GlanceView.exe"), folder_.path(L"appdata"), usedFile};
+    }
+    std::size_t fileCount() const {
+        std::size_t count = 0;
+        for (const auto& entry : std::filesystem::recursive_directory_iterator(folder_.path())) {
+            count += entry.is_directory() ? 0 : 1;
+        }
+        return count;
+    }
+
+private:
+    TemporaryFolder folder_;
+};
+
+const std::vector<ConfigChange> kHideHud{{std::string(kShowHudKey), "0"}};
+const std::vector<ConfigChange> kStartInWindow{{std::string(kFullscreenKey), "0"}};
 
 }  // namespace
 
@@ -326,4 +389,259 @@ TEST_CASE(config_cursor_time_in_milliseconds) {
     CHECK(cursorHideMilliseconds(Config{.cursorHideSec = 0}) == 0);
     CHECK(cursorHideMilliseconds(Config{.cursorHideSec = 0.0001}) == 1);
     CHECK(cursorHideMilliseconds(Config{.cursorHideSec = 60}) == 60000);
+}
+
+TEST_CASE(config_change_replaces_only_the_value) {
+    CHECK(changeConfigText("[Viewer]\nShowHud=1\nFullscreen=1\n", kShowHudKey, "0") ==
+          "[Viewer]\nShowHud=0\nFullscreen=1\n");
+    CHECK(changeConfigText("[Viewer]\nShowHud=1\nFullscreen=1\n", kFullscreenKey, "0") ==
+          "[Viewer]\nShowHud=1\nFullscreen=0\n");
+    CHECK(changeConfigText("[ viewer ]\n\t showhud =  1 \t\n", kShowHudKey, "0") ==
+          "[ viewer ]\n\t showhud =  0 \t\n");
+}
+
+TEST_CASE(config_change_keeps_bom_line_endings_comments_and_unknown_lines) {
+    const std::string before =
+        "\xEF\xBB\xBF; мої налаштування\r\n\r\n[Viewer]\r\n# ShowHud=1\r\nZoomFactor = 4.5\n"
+        "ShowHud=1\r\nкраса\r\nFuture=x ; y\r\n\r\n[Other]\r\nShowHud=1\r\n  \t";
+    std::string expected = before;
+    expected[before.find("\nShowHud=1") + 9] = '0';
+    CHECK(changeConfigText(before, kShowHudKey, "0") == expected);
+}
+
+TEST_CASE(config_change_of_a_repeated_key_touches_the_line_that_counts) {
+    CHECK(changeConfigText("[Viewer]\nShowHud=1\nSHOWHUD=1\n", kShowHudKey, "0") ==
+          "[Viewer]\nShowHud=1\nSHOWHUD=0\n");
+    CHECK(changeConfigText("[Viewer]\nShowHud=1\n[Other]\nShowHud=1\n[Viewer]\nShowHud=1",
+                           kShowHudKey, "0") ==
+          "[Viewer]\nShowHud=1\n[Other]\nShowHud=1\n[Viewer]\nShowHud=0");
+}
+
+TEST_CASE(config_change_replaces_an_invalid_value_as_a_whole) {
+    CHECK(changeConfigText("[Viewer]\nShowHud=\nFullscreen=0", kShowHudKey, "0") ==
+          "[Viewer]\nShowHud=0\nFullscreen=0");
+    CHECK(changeConfigText("[Viewer]\r\nShowHud =  \r\n", kShowHudKey, "1") ==
+          "[Viewer]\r\nShowHud =1  \r\n");
+    CHECK(changeConfigText("[Viewer]\nShowHud=1 ; note\n", kShowHudKey, "0") ==
+          "[Viewer]\nShowHud=0\n");
+}
+
+TEST_CASE(config_change_adds_a_missing_key_after_the_last_key_of_the_section) {
+    CHECK(changeConfigText("[Viewer]\nZoomFactor=4\nFuture=1\n\n; about other\n[Other]\nA=1\n",
+                           kShowHudKey, "0") ==
+          "[Viewer]\nZoomFactor=4\nFuture=1\nShowHud=0\n\n; about other\n[Other]\nA=1\n");
+    CHECK(changeConfigText("[Viewer]\r\n; ShowHud=1\r\n", kShowHudKey, "0") ==
+          "[Viewer]\r\nShowHud=0\r\n; ShowHud=1\r\n");
+    CHECK(changeConfigText("[Viewer]\nZoomFactor=4", kShowHudKey, "0") ==
+          "[Viewer]\nZoomFactor=4\nShowHud=0");
+}
+
+TEST_CASE(config_change_adds_a_missing_section_at_the_end) {
+    CHECK(changeConfigText("ShowHud=1\n[Other]\nShowHud=1\n", kShowHudKey, "0") ==
+          "ShowHud=1\n[Other]\nShowHud=1\n[Viewer]\nShowHud=0\n");
+    CHECK(changeConfigText("; note", kShowHudKey, "0") == "; note\r\n[Viewer]\r\nShowHud=0");
+    CHECK(changeConfigText("[Viewer\nShowHud=1\n", kShowHudKey, "0") ==
+          "[Viewer\nShowHud=1\n[Viewer]\nShowHud=0\n");
+}
+
+TEST_CASE(config_change_of_an_empty_file_writes_only_that_key) {
+    CHECK(changeConfigText("", kFullscreenKey, "0") == "[Viewer]\r\nFullscreen=0\r\n");
+    CHECK(changeConfigText("\xEF\xBB\xBF", kFullscreenKey, "0") ==
+          "\xEF\xBB\xBF[Viewer]\r\nFullscreen=0\r\n");
+}
+
+TEST_CASE(config_change_to_the_same_value_changes_nothing) {
+    const std::string_view text = "[Viewer]\n ShowHud = 0 \n";
+    CHECK(changeConfigText(text, kShowHudKey, "0") == text);
+}
+
+// An added line in another encoding would spoil the file.
+TEST_CASE(config_change_leaves_utf16_alone) {
+    using namespace std::string_view_literals;
+    for (const std::string_view text :
+         {"\xFF\xFE[\0V\0"sv, "\xFE\xFF\0[\0V"sv, "\xFF\xFE"sv, "[\0V\0i\0"sv}) {
+        CHECK(changeConfigText(text, kShowHudKey, "0") == text);
+    }
+}
+
+TEST_CASE(config_change_is_read_back_by_the_parser) {
+    for (const char* text :
+         {"", "\n", "\xEF\xBB\xBF", "[Viewer]", "[Viewer]\r\n", "[Viewer\n", "ShowHud=0",
+          "[Viewer]\nZoomFactor=5\r\nShowHud=7\nFullscreen=0", "[Viewer]\nShowHud",
+          "[Other]\nShowHud=1\n[VIEWER]\n[Other]", "[Viewer]\nShowHud==1\n",
+          "[Viewer]\nShowHud=0\nShowHud=\n[Viewer]\nCursorHideSec=1\n;", "\r\r\n[Viewer]\r"}) {
+        CHECK(isReadBack(text, false));
+        CHECK(isReadBack(text, true));
+    }
+}
+
+TEST_CASE(config_new_file_goes_to_the_config_folder_if_it_exists) {
+    Installation installation;
+    installation.addConfigFolder();
+    CHECK(newConfigPath(installation.places().exePath, installation.places().appDataFolder) ==
+          installation.program(L"config\\glanceview.ini"));
+}
+
+TEST_CASE(config_new_file_goes_to_appdata_without_the_config_folder) {
+    const Installation installation;
+    const ConfigPlaces places = installation.places();
+    CHECK(newConfigPath(places.exePath, places.appDataFolder) == installation.appData());
+    CHECK(newConfigPath(L"", places.appDataFolder) == installation.appData());
+
+    writeText(installation.program(L"config"), "a file, not a folder");
+    CHECK(newConfigPath(places.exePath, places.appDataFolder) == installation.appData());
+}
+
+TEST_CASE(config_new_file_without_any_place_is_not_created) {
+    const Installation installation;
+    CHECK(newConfigPath(installation.places().exePath, L"").empty());
+    CHECK(!saveConfig({installation.places().exePath, L"", L""}, kHideHud));
+    CHECK(installation.fileCount() == 0);
+}
+
+TEST_CASE(config_save_creates_a_file_with_only_the_changed_key) {
+    Installation installation;
+    CHECK(saveConfig(installation.places(), kHideHud));
+    CHECK(readText(installation.appData()) == "[Viewer]\r\nShowHud=0\r\n");
+    CHECK(installation.fileCount() == 1);
+}
+
+TEST_CASE(config_save_creates_the_file_in_the_config_folder) {
+    Installation installation;
+    installation.addConfigFolder();
+    CHECK(saveConfig(installation.places(), kStartInWindow));
+    CHECK(readText(installation.program(L"config\\glanceview.ini")) ==
+          "[Viewer]\r\nFullscreen=0\r\n");
+    CHECK(installation.fileCount() == 1);
+}
+
+TEST_CASE(config_save_changes_the_file_that_was_read_at_the_start) {
+    Installation installation;
+    installation.addConfigFolder();
+    const std::wstring used = installation.program(L"config\\glanceview.ini");
+    const std::wstring other = installation.program(L"glanceview.ini");
+    writeText(used, "; моє\n[Viewer]\nShowHud=1\n");
+    writeText(other, "[Viewer]\nShowHud=1\n");
+    CHECK(saveConfig(installation.places(used), kHideHud));
+    CHECK(readText(used) == "; моє\n[Viewer]\nShowHud=0\n");
+    CHECK(readText(other) == "[Viewer]\nShowHud=1\n");
+    CHECK(installation.fileCount() == 2);
+}
+
+TEST_CASE(config_save_uses_a_file_that_another_window_has_created) {
+    const Installation installation;
+    CHECK(saveConfig(installation.places(), kHideHud));
+    CHECK(saveConfig(installation.places(), kStartInWindow));
+    CHECK(readText(installation.appData()) == "[Viewer]\r\nShowHud=0\r\nFullscreen=0\r\n");
+}
+
+TEST_CASE(config_save_repeats_the_lookup_when_the_file_is_gone) {
+    const Installation installation;
+    const std::wstring other = installation.program(L"glanceview.ini");
+    writeText(other, "[Viewer]\nZoomFactor=5\n");
+    const std::wstring gone = installation.program(L"config\\glanceview.ini");
+    CHECK(saveConfig(installation.places(gone), kHideHud));
+    CHECK(readText(other) == "[Viewer]\nZoomFactor=5\nShowHud=0\n");
+}
+
+TEST_CASE(config_save_writes_several_changes) {
+    const Installation installation;
+    const std::vector<ConfigChange> changes{kHideHud[0], kStartInWindow[0]};
+    CHECK(saveConfig(installation.places(), changes));
+    const std::vector<std::wstring> paths{installation.appData()};
+    CHECK(loadConfig(paths).config == (Config{.showHud = false, .fullscreen = false}));
+}
+
+// The lock belongs to a thread, so two threads behave here like two programs.
+TEST_CASE(config_save_in_two_windows_loses_no_change) {
+    const Installation installation;
+    const std::wstring path = installation.program(L"glanceview.ini");
+    const std::vector<std::wstring> paths{path};
+    writeText(path, "; note\r\n[Viewer]\r\n");
+    for (int round = 0; round < 25; ++round) {
+        const bool on = round % 2 == 0;
+        const auto window = [&](std::string_view key) {
+            const std::vector<ConfigChange> change{{std::string(key), on ? "1" : "0"}};
+            CHECK(saveConfig(installation.places(path), change));
+        };
+        std::thread other(window, kFullscreenKey);
+        window(kShowHudKey);
+        other.join();
+        CHECK(loadConfig(paths).config == (Config{.showHud = on, .fullscreen = on}));
+    }
+    CHECK(readText(path).starts_with("; note\r\n[Viewer]\r\n"));
+    CHECK(installation.fileCount() == 1);
+}
+
+TEST_CASE(config_save_leaves_a_read_only_file_alone) {
+    const Installation installation;
+    const std::wstring path = installation.program(L"glanceview.ini");
+    writeText(path, "[Viewer]\nShowHud=1\n");
+    CHECK(SetFileAttributesW(path.c_str(), FILE_ATTRIBUTE_READONLY));
+    CHECK(!saveConfig(installation.places(path), kHideHud));
+    CHECK(readText(path) == "[Viewer]\nShowHud=1\n");
+    CHECK(installation.fileCount() == 1);
+
+    // Nothing has to be written for the value that is already there.
+    CHECK(saveConfig(installation.places(path), {{{std::string(kShowHudKey), "1"}}}));
+    CHECK(SetFileAttributesW(path.c_str(), FILE_ATTRIBUTE_NORMAL));
+}
+
+TEST_CASE(config_save_leaves_a_file_in_use_alone) {
+    const Installation installation;
+    const std::wstring path = installation.program(L"glanceview.ini");
+    writeText(path, "[Viewer]\nShowHud=1\n");
+    const HANDLE user = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+                                    OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    CHECK(user != INVALID_HANDLE_VALUE);
+    CHECK(!saveConfig(installation.places(path), kHideHud));
+    CloseHandle(user);
+    CHECK(readText(path) == "[Viewer]\nShowHud=1\n");
+    CHECK(installation.fileCount() == 1);
+}
+
+// For example, another window reads it at this moment.
+TEST_CASE(config_save_waits_a_little_for_a_file_in_use) {
+    const Installation installation;
+    const std::wstring path = installation.program(L"glanceview.ini");
+    writeText(path, "[Viewer]\nShowHud=1\n");
+    const HANDLE user = CreateFileW(path.c_str(), GENERIC_READ,
+                                    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+                                    OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    CHECK(user != INVALID_HANDLE_VALUE);
+    std::thread reader([user] {
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        CloseHandle(user);
+    });
+    CHECK(saveConfig(installation.places(path), kHideHud));
+    reader.join();
+    CHECK(readText(path) == "[Viewer]\nShowHud=0\n");
+}
+
+// The program would not read such a file at the next start.
+TEST_CASE(config_save_leaves_a_huge_file_alone) {
+    const Installation installation;
+    const std::wstring path = installation.program(L"glanceview.ini");
+    for (const std::size_t size : {std::size_t{64 * 1024 - 3}, std::size_t{70000}}) {
+        const std::string text = "[Viewer]\n;" + std::string(size - 10, 'a');
+        writeText(path, text);
+        CHECK(!saveConfig(installation.places(path), kHideHud));
+        CHECK(readText(path) == text);
+    }
+    CHECK(installation.fileCount() == 1);
+}
+
+TEST_CASE(config_save_follows_a_symbolic_link) {
+    const Installation installation;
+    const std::wstring file = installation.appData(L"real.ini");
+    const std::wstring link = installation.program(L"glanceview.ini");
+    writeText(file, "[Viewer]\nShowHud=1\n");
+    if (!CreateSymbolicLinkW(link.c_str(), file.c_str(),
+                             SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE)) {
+        std::printf("skipped: this account may not create symbolic links\n");
+        return;
+    }
+    CHECK(saveConfig(installation.places(link), kHideHud));
+    CHECK(readText(file) == "[Viewer]\nShowHud=0\n");
+    CHECK((GetFileAttributesW(link.c_str()) & FILE_ATTRIBUTE_REPARSE_POINT) != 0);
 }
