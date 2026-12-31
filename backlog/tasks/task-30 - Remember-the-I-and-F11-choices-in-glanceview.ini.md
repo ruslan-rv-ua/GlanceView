@@ -1,15 +1,15 @@
 ---
 id: TASK-30
 title: Remember the I and F11 choices in glanceview.ini
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T05:58:30Z'
-updated_date: '2026-12-31T06:38:12Z'
+updated_date: '2026-12-31T06:38:57Z'
 field_updated_at:
-  status: '2026-12-31T06:25:59.153Z'
+  status: '2026-12-31T06:38:57.376Z'
   assignee: '2026-12-31T06:25:59.153Z'
-  content: '2026-12-31T06:38:12.841Z'
+  content: '2026-12-31T06:38:57.376Z'
 labels:
   - config
   - ui
@@ -50,6 +50,10 @@ workflow_history:
   - at: '2026-12-31T06:25:59Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-31T06:38:57Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4, 5, 6, 7, 8], dod: [1, 2, 3, 4, 5]}
 ---
 
 ## Description
@@ -62,23 +66,23 @@ Agreed with the user on 2026-12-31: the choice is written into glanceview.ini it
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Pressing I saves ShowHud and pressing F11 or Alt+Enter saves Fullscreen at once; the next start uses the saved values
-- [ ] #2 The file that was read at the start is changed; only the value concerned changes or is added, while comments, other keys, unknown lines, BOM and line endings stay as they were
-- [ ] #3 Without a settings file one is created with only the changed key: in the folder config next to the program if that folder exists, otherwise in %APPDATA%\GlanceView
-- [ ] #4 If the file cannot be written, viewing continues without an error message and the existing file stays intact
-- [ ] #5 With several open windows the last key press wins, and a change of the other key made in another window is not lost
-- [ ] #6 Saving does not delay the reaction to the key or the start of the program
-- [ ] #7 CTest covers the change of the file text and the choice of the place for a new file
-- [ ] #8 decision-2, doc-1, doc-2 and README describe that GlanceView writes these two keys
+- [x] #1 Pressing I saves ShowHud and pressing F11 or Alt+Enter saves Fullscreen at once; the next start uses the saved values
+- [x] #2 The file that was read at the start is changed; only the value concerned changes or is added, while comments, other keys, unknown lines, BOM and line endings stay as they were
+- [x] #3 Without a settings file one is created with only the changed key: in the folder config next to the program if that folder exists, otherwise in %APPDATA%\GlanceView
+- [x] #4 If the file cannot be written, viewing continues without an error message and the existing file stays intact
+- [x] #5 With several open windows the last key press wins, and a change of the other key made in another window is not lost
+- [x] #6 Saving does not delay the reaction to the key or the start of the program
+- [x] #7 CTest covers the change of the file text and the choice of the place for a new file
+- [x] #8 decision-2, doc-1, doc-2 and README describe that GlanceView writes these two keys
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
-- [ ] #2 All CTest unit tests pass (ctest --output-on-failure)
-- [ ] #3 Manually verified on real images (including Unicode/Cyrillic paths)
-- [ ] #4 Branch is rebased on develop without conflicts and ready for git flow feature finish
-- [ ] #5 README.md and CHANGELOG.md updated where users are affected: user-visible changes only (no tooling, test, CI or build details)
+- [x] #1 Release build (CMake + Ninja) succeeds cleanly with zero warnings
+- [x] #2 All CTest unit tests pass (ctest --output-on-failure)
+- [x] #3 Manually verified on real images (including Unicode/Cyrillic paths)
+- [x] #4 Branch is rebased on develop without conflicts and ready for git flow feature finish
+- [x] #5 README.md and CHANGELOG.md updated where users are affected: user-visible changes only (no tooling, test, CI or build details)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -120,6 +124,8 @@ Checked on 2026-12-31 with the Release build (i5-14500, Windows 11), a separate 
 - Size 435712 bytes of 512000 (before: 424448).
 
 Not checked here: `config_save_follows_a_symbolic_link` skips itself, because this account may not create symbolic links.
+
+Also checked with real photos (3840x2400) under a Cyrillic path: moving to the next one, I, F11 and the next start.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
