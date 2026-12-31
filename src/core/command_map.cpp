@@ -27,6 +27,8 @@ Command mapKey(unsigned int virtualKey, KeyModifiers modifiers) {
             return noModifiers ? Command::FirstImage : Command::None;
         case VK_END:
             return noModifiers ? Command::LastImage : Command::None;
+        case 'I':
+            return noModifiers ? Command::ToggleHud : Command::None;
         default:
             return Command::None;
     }

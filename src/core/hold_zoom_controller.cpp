@@ -43,6 +43,7 @@ Command HoldZoomController::filter(Command command) {
     }
     switch (command) {
         case Command::Exit:
+        case Command::ToggleHud:
             return command;
         case Command::ToggleFullscreen:
             end();

@@ -41,6 +41,13 @@ TEST_CASE(command_map_navigation_needs_no_modifiers) {
     }
 }
 
+TEST_CASE(command_map_i_toggles_the_hud) {
+    CHECK(mapKey('I', {}) == Command::ToggleHud);
+    CHECK(mapKey('I', {.alt = true}) == Command::None);
+    CHECK(mapKey('I', {.ctrl = true}) == Command::None);
+    CHECK(mapKey('I', {.shift = true}) == Command::None);
+}
+
 TEST_CASE(command_map_requires_exact_modifiers) {
     CHECK(mapKey(VK_RETURN, {}) == Command::None);
     CHECK(mapKey(VK_RETURN, {.alt = true, .ctrl = true}) == Command::None);

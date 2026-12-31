@@ -4,11 +4,13 @@
 
 #include <cstdlib>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "core/command_map.h"
 #include "core/decode_worker.h"
 #include "core/hold_zoom_controller.h"
+#include "core/hud_text.h"
 #include "core/viewport.h"
 #include "core/wheel_accumulator.h"
 #include "ui/d2d_renderer.h"
@@ -20,6 +22,7 @@ struct WindowOptions {
     COLORREF backgroundColor = RGB(0x10, 0x10, 0x10);
     bool upscaleSmallImages = false;
     bool loopFolder = true;
+    bool showHud = true;
     double zoomFactor = 3.0;
     UINT cursorHideMilliseconds = 2500;  // 0 = never hide
 };
@@ -80,6 +83,11 @@ private:
     // arrives, the screen keeps the previous image or message.
     void navigate(Command command, int steps = 1);
 
+    // The current image, or the message that it cannot be opened, is the content of the screen now.
+    void rememberShown();
+    std::optional<FolderPosition> currentPosition() const;  // empty until the folder is scanned
+    std::wstring hud(std::optional<double> zoomScale = {}) const;  // empty when it is switched off
+
     void endHold();    // returns from the loupe to the fit view, if there is a hold
     void leaveHold();  // after hold_ has ended: capture, cursor, wheel
 
@@ -103,6 +111,7 @@ private:
     WindowOptions options_;
     bool fullscreen_ = true;
     bool minimized_ = false;
+    bool showHud_ = true;
     bool cursorHidden_ = false;
     POINT lastCursor_{};
     bool hasSavedPlacement_ = false;
@@ -111,12 +120,17 @@ private:
 
     std::wstring target_;  // as passed to open()
     FolderList list_;      // only the opened file until the folder has been scanned
+    bool folderScanned_ = false;
     WheelAccumulator wheel_;
     HoldZoomController hold_{options_.zoomFactor};  // a hold starts only on Screen::Image
     Screen screen_ = Screen::Loading;
     Screen visibleScreen_ = Screen::Loading;
     ImageSize originalSize_;      // of the image on Screen::Image; the base of all geometry
     bool imageComplete_ = false;  // no better version of it follows
+    bool imageReduced_ = false;   // above the texture limit of the GPU
+    // What is on the screen. While the next image is loading, list_ already stands on that one.
+    std::wstring shownPath_;
+    std::optional<FolderPosition> shownPosition_;
     std::wstring message_;        // on Screen::CannotOpen and Screen::NoImages
     D2dRenderer renderer_;
     int lostDevices_ = 0;  // in a row, without a finished screen between them

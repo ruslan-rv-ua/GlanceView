@@ -24,6 +24,9 @@ public:
     HRESULT recreate();
     bool isReady() const { return target_ != nullptr; }
 
+    // Loads DirectWrite and the font now, so that the first frame with a HUD does not wait for them.
+    void prepareHud();
+
     // Images with a longer side are refused by setImage.
     std::uint32_t maxImageSide() const;
 
@@ -34,18 +37,21 @@ public:
     HRESULT setImage(const ImageData& image);
     void clearImage() { image_.Reset(); }
 
-    // Each draws the whole client area and shows it.
+    // Each draws the whole client area and shows it. hud is the text in the corner, or empty.
     HRESULT drawBackground();
-    HRESULT drawImage(const ImagePlace& place);
-    HRESULT drawMessage(const std::wstring& text);
+    HRESULT drawImage(const ImagePlace& place, const std::wstring& hud);
+    HRESULT drawMessage(const std::wstring& text, const std::wstring& hud = {});
 
 private:
     HRESULT createTarget();
+    float textScaling() const;  // 1.0 at 100% display scaling
+    HRESULT createTextFormat(float size, Microsoft::WRL::ComPtr<IDWriteTextFormat>& format);
+    HRESULT drawCorner(const std::wstring& hud);
 
     HWND window_ = nullptr;
     COLORREF backgroundColor_ = 0;
     Microsoft::WRL::ComPtr<ID2D1Factory> factory_;
-    Microsoft::WRL::ComPtr<IDWriteFactory> textFactory_;  // created for the first message
+    Microsoft::WRL::ComPtr<IDWriteFactory> textFactory_;  // created for the first text
 
     // These belong to the device and are lost with it. target_ and context_ are the same object.
     Microsoft::WRL::ComPtr<ID2D1HwndRenderTarget> target_;

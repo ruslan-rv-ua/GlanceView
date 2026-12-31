@@ -68,6 +68,7 @@ int run(HINSTANCE instance) {
                                 .backgroundColor = config.backgroundColor,
                                 .upscaleSmallImages = config.upscaleSmallImages,
                                 .loopFolder = config.loopFolder,
+                                .showHud = config.showHud,
                                 .zoomFactor = config.zoomFactor,
                                 .cursorHideMilliseconds = cursorHideMilliseconds(config)};
 

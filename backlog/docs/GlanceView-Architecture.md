@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-31T02:23:44Z'
+updated_date: '2026-12-31T04:12:03Z'
 labels:
   - architecture
   - spec
@@ -33,6 +33,7 @@ GlanceView/
 │   │   ├── folder_list.h / .cpp        # one-entry list, folder scan, extension list, sort, navigation
 │   │   ├── viewport.h / .cpp           # fit and loupe geometry in physical pixels
 │   │   ├── hold_zoom_controller.h / .cpp # loupe state machine: events in, view state out
+│   │   ├── hud_text.h / .cpp           # what is known about the image → text of the HUD
 │   │   ├── wheel_accumulator.h / .cpp  # wheel deltas → whole steps
 │   │   ├── command_map.h / .cpp        # virtual key + modifiers → command
 │   │   ├── window_geometry.h / .cpp    # initial windowed size, moving a lost window back
@@ -45,7 +46,7 @@ GlanceView/
 │   │   ├── app_window.h / .cpp         # WndProc, commands, monitor choice, fullscreen, cursor hiding
 │   │   ├── startup_trace.h / .cpp      # --trace-startup: time marks, DPI awareness
 │   │   ├── d2d_renderer.h / .cpp       # render target, image, error and empty screens, device loss
-│   │   └── hud_renderer.h / .cpp       # DirectWrite corner HUD
+│   │   └── hud_renderer.h / .cpp       # panel and text of the corner HUD
 │   └── resources/
 │       ├── app.manifest                # PerMonitorV2, longPathAware, supportedOS Windows 10/11
 │       ├── glanceview.rc               # manifest and version info (v0.1), icon (v0.2)
@@ -66,7 +67,7 @@ The manifest contains nothing else: UTF-8 code page and common controls v6 are n
 1. `wWinMain` remembers the foreground window (for monitor choice), parses arguments and loads `Config`.
 2. Create and show the window, filled with `BackgroundColor`. **`T_window` ends here.**
 3. Start the decode worker with the target. Its first result is the opened file at screen size.
-4. Initialize Direct2D on the UI thread. DirectWrite is initialized with the first text.
+4. Initialize Direct2D on the UI thread. If the HUD is on, load DirectWrite and its font right after that, because the worker is still decoding; otherwise they are loaded with the first text.
 5. Show the first frame. **`T_image` ends here.**
 6. Then: folder scan, full-resolution decode. The scan goes first, because navigation does nothing without the list, while the loupe already works with the screen-size version.
 
@@ -110,7 +111,7 @@ Two rules keep the picture in place when the bitmap is replaced:
 
 `d2d_renderer` chooses the interpolation by the scale of the bitmap it draws, not of the original: `HIGH_QUALITY_CUBIC` when the bitmap is reduced, `LINEAR` at 1:1 and above.
 
-During navigation the previous image or message stays on screen until the first result of the new image arrives, so there is no dark flash. The path of the current image and the picture on screen can therefore differ for a moment.
+During navigation the previous image or message stays on screen until the first result of the new image arrives, so there is no dark flash. The current image of the list and the picture on screen can therefore differ for a moment. `app_window` remembers the path and the position of what it shows, and the HUD and the error message use these.
 
 After a resize the fit view is drawn from the full-resolution bitmap; nothing is decoded again.
 
@@ -134,6 +135,23 @@ After a resize the fit view is drawn from the full-resolution bitmap; nothing is
 - Keys outside `[Viewer]` and keys of later versions are unknown keys.
 - A file that exists but cannot be read, or is larger than 64 KB, means defaults and a warning; the next path is not tried. A folder with that name is skipped.
 - `main.cpp` writes the warnings to the debug output as `<path>(<line>): <problem>: <key>`.
+
+### 3.6 HUD
+`hud_text` builds the text, `d2d_renderer` draws it through `hud_renderer` as the last step of a frame, and `app_window` decides what is known:
+
+| Screen | HUD |
+|---|---|
+| image | name; position, original size, `↓`, and the scale during a hold |
+| error | only the position, because the message has the name |
+| no images, still loading | nothing |
+
+- The position is left out until the folder has been scanned, and also when the scan fails.
+- The previous image keeps its own name and position until the next one is on the screen.
+- A dark panel with 60% opacity lies under the light text, so it can be read on every image (contrast at least 5:1). Sizes follow the monitor DPI.
+- Every line stays a single line. If it is wider than the window, it is shortened in front of the file extension.
+- Nothing is drawn when the window leaves less than 120 pixels (at 100% scaling) for the text or when the panel would reach below the middle of the window.
+- Text layout and brushes are created for every frame. This takes less than 1 ms, so nothing is cached and nothing has to be recreated after a lost device.
+- If the text cannot be drawn, the image is shown without it.
 
 ## 4. Loupe Geometry
 

@@ -2,7 +2,7 @@
 id: doc-1
 title: GlanceView PRD
 created_date: '2026-12-30T19:06:59Z'
-updated_date: '2026-12-31T02:12:17Z'
+updated_date: '2026-12-31T04:12:02Z'
 labels:
   - prd
   - spec
@@ -103,6 +103,9 @@ The exact formulas and test cases are in `doc-2` §4.
 - Subtle, semi-transparent corner overlay rendered with DirectWrite showing filename, index (`1 / 24`), original resolution (`1920×1080`), and the active scale in percent of real pixels while zooming.
 - `↓` next to the resolution means the image was reduced to the GPU limit.
 - The index appears once the folder scan has finished.
+- It always describes the picture on the screen, also while the next one is loading.
+- The error screen shows only the index, because the message already has the name. The empty state has no HUD.
+- A name that is too long for the window is shortened in front of its extension. A very small window has no HUD.
 - Toggleable on/off with `I`.
 
 ### 3.6 Portable Configuration (`glanceview.ini`)

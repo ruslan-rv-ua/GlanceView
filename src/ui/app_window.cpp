@@ -83,6 +83,7 @@ HRESULT AppWindow::create(HINSTANCE instance, HWND previousForeground,
                           const WindowOptions& options) {
     options_ = options;
     fullscreen_ = options.fullscreen;
+    showHud_ = options.showHud;
     hold_ = HoldZoomController(options.zoomFactor);
     GetCursorPos(&lastCursor_);
 
@@ -119,6 +120,8 @@ void AppWindow::show() {
 void AppWindow::open(const std::wstring& target) {
     target_ = target;
     list_ = listOpenedFile(target);
+    folderScanned_ = false;
+    shownPosition_.reset();
     if (target.empty()) {
         showNoImages();
         return;
@@ -147,6 +150,8 @@ HRESULT AppWindow::initializeRenderer() {
     }
     if (screen_ != Screen::Loading) {
         redraw();
+    } else if (showHud_) {
+        renderer_.prepareHud();  // the worker is still decoding, so this delays nothing
     }
     return S_OK;
 }
@@ -305,7 +310,7 @@ bool AppWindow::onKeyDown(WPARAM virtualKey, LPARAM flags) {
     const bool isRepeat = (HIWORD(flags) & KF_REPEAT) != 0;
 
     const Command command = mapKey(static_cast<unsigned int>(virtualKey), modifiers);
-    if (command == Command::ToggleFullscreen && isRepeat) {
+    if (isRepeat && (command == Command::ToggleFullscreen || command == Command::ToggleHud)) {
         return true;
     }
     const bool wasHolding = hold_.isHolding();
@@ -325,6 +330,10 @@ bool AppWindow::onKeyDown(WPARAM virtualKey, LPARAM flags) {
         case Command::FirstImage:
         case Command::LastImage:
             navigate(allowed);
+            break;
+        case Command::ToggleHud:
+            showHud_ = !showHud_;
+            redraw();
             break;
         case Command::None:
             break;
@@ -415,7 +424,8 @@ void AppWindow::onDecoded(std::unique_ptr<DecodedImage> image) {
     if (!data) {
         // Without the full resolution the first version stays on the screen.
         if (isFirst) {
-            showCannotOpen(currentPath());
+            rememberShown();
+            showCannotOpen(shownPath_);
         }
         return;
     }
@@ -426,6 +436,8 @@ void AppWindow::onDecoded(std::unique_ptr<DecodedImage> image) {
     screen_ = Screen::Image;
     originalSize_ = data->originalSize;
     imageComplete_ = image->complete;
+    imageReduced_ = data->reduced;
+    rememberShown();
     image.reset();  // the pixels are on the GPU now
     if (isFirst) {
         hold_.anotherImage(fitPlace().scale);
@@ -443,8 +455,13 @@ void AppWindow::onFolderReady(std::unique_ptr<ScannedFolder> folder) {
     }
     if (auto* list = std::get_if<FolderList>(&folder->result)) {
         list_ = std::move(*list);
+        folderScanned_ = true;
         if (list_.empty()) {
             showNoImages();
+        } else if (screen_ != Screen::Loading) {
+            // Nobody could navigate without the list, so the screen shows its current entry.
+            shownPosition_ = currentPosition();
+            redraw();
         }
     } else if (screen_ == Screen::Loading) {
         // No image follows when an opened folder cannot be read. The folder of an opened file is
@@ -479,6 +496,32 @@ DecodeOptions AppWindow::decodeOptions() const {
 std::wstring AppWindow::currentPath() const {
     // A drive that does not exist gives no list entry.
     return list_.empty() ? target_ : list_.currentPath();
+}
+
+std::optional<FolderPosition> AppWindow::currentPosition() const {
+    if (!folderScanned_) {
+        return std::nullopt;
+    }
+    return FolderPosition{.index = list_.index(), .total = list_.size()};
+}
+
+void AppWindow::rememberShown() {
+    shownPath_ = currentPath();
+    shownPosition_ = currentPosition();
+}
+
+std::wstring AppWindow::hud(std::optional<double> zoomScale) const {
+    if (!showHud_) {
+        return {};
+    }
+    HudContent content{.position = shownPosition_};
+    if (screen_ == Screen::Image) {  // the message on the error screen already has the name
+        content.name = displayName(shownPath_);
+        content.originalSize = originalSize_;
+        content.reduced = imageReduced_;
+        content.scale = zoomScale;
+    }
+    return hudText(content);
 }
 
 void AppWindow::requestCurrentImage() {
@@ -592,10 +635,15 @@ HRESULT AppWindow::draw(ImageSize client) {
         case Screen::Image: {
             const ImagePlace fit = fitView(originalSize_, client, options_.upscaleSmallImages);
             const auto& loupe = hold_.loupe();
-            return renderer_.drawImage(
-                loupe ? loupeView(originalSize_, client, fit, loupe->scale, loupe->cursor) : fit);
+            if (!loupe) {
+                return renderer_.drawImage(fit, hud());
+            }
+            const ImagePlace enlarged =
+                loupeView(originalSize_, client, fit, loupe->scale, loupe->cursor);
+            return renderer_.drawImage(enlarged, hud(enlarged.scale));
         }
         case Screen::CannotOpen:
+            return renderer_.drawMessage(message_, hud());
         case Screen::NoImages:
             return renderer_.drawMessage(message_);
         case Screen::Loading:
@@ -614,7 +662,7 @@ void AppWindow::onRendererError(HRESULT error) {
             return;
         }
     } else if (screen_ == Screen::Image) {
-        showCannotOpen(currentPath());  // for example, not enough memory on the GPU
+        showCannotOpen(shownPath_);  // for example, not enough memory on the GPU
         return;
     }
     exitCode_ = EXIT_FAILURE;

@@ -5,6 +5,8 @@
 
 #include <algorithm>
 
+#include "ui/hud_renderer.h"
+
 namespace glanceview {
 namespace {
 
@@ -105,7 +107,7 @@ HRESULT D2dRenderer::drawBackground() {
     return context_->EndDraw();
 }
 
-HRESULT D2dRenderer::drawImage(const ImagePlace& place) {
+HRESULT D2dRenderer::drawImage(const ImagePlace& place, const std::wstring& hud) {
     context_->BeginDraw();
     context_->Clear(toColor(backgroundColor_));
     if (image_) {
@@ -122,10 +124,15 @@ HRESULT D2dRenderer::drawImage(const ImagePlace& place) {
                                       : D2D1_INTERPOLATION_MODE_LINEAR,
                              nullptr, nullptr);
     }
+    static_cast<void>(drawCorner(hud));  // the image is worth showing without it, too
     return context_->EndDraw();
 }
 
-HRESULT D2dRenderer::drawMessage(const std::wstring& text) {
+float D2dRenderer::textScaling() const {
+    return static_cast<float>(GetDpiForWindow(window_)) / 96.0F;
+}
+
+HRESULT D2dRenderer::createTextFormat(float size, ComPtr<IDWriteTextFormat>& format) {
     if (!textFactory_) {
         ComPtr<IUnknown> factory;
         HRESULT created = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,
@@ -137,12 +144,37 @@ HRESULT D2dRenderer::drawMessage(const std::wstring& text) {
             return created;
         }
     }
+    return textFactory_->CreateTextFormat(kFontName, nullptr, DWRITE_FONT_WEIGHT_NORMAL,
+                                          DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
+                                          size * textScaling(), L"", &format);
+}
 
-    const float scaling = static_cast<float>(GetDpiForWindow(window_)) / 96.0F;
+void D2dRenderer::prepareHud() {
     ComPtr<IDWriteTextFormat> format;
-    HRESULT result = textFactory_->CreateTextFormat(
-        kFontName, nullptr, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL,
-        DWRITE_FONT_STRETCH_NORMAL, kFontSize * scaling, L"", &format);
+    if (SUCCEEDED(createTextFormat(kHudFontSize, format))) {
+        ComPtr<IDWriteTextLayout> layout;
+        DWRITE_TEXT_METRICS metrics{};
+        if (SUCCEEDED(textFactory_->CreateTextLayout(L"0", 1, format.Get(), 100.0F, 100.0F,
+                                                     &layout))) {
+            static_cast<void>(layout->GetMetrics(&metrics));  // this loads the font
+        }
+    }
+}
+
+HRESULT D2dRenderer::drawCorner(const std::wstring& hud) {
+    if (hud.empty()) {
+        return S_OK;
+    }
+    ComPtr<IDWriteTextFormat> format;
+    const HRESULT result = createTextFormat(kHudFontSize, format);
+    return SUCCEEDED(result)
+               ? drawHud(context_.Get(), textFactory_.Get(), format.Get(), hud, textScaling())
+               : result;
+}
+
+HRESULT D2dRenderer::drawMessage(const std::wstring& text, const std::wstring& hud) {
+    ComPtr<IDWriteTextFormat> format;
+    HRESULT result = createTextFormat(kFontSize, format);
     if (SUCCEEDED(result)) {
         result = format->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
     }
@@ -163,11 +195,12 @@ HRESULT D2dRenderer::drawMessage(const std::wstring& text) {
     }
 
     const D2D1_SIZE_F size = context_->GetSize();
-    const float margin = std::min(kTextMargin * scaling, size.width / 4.0F);
+    const float margin = std::min(kTextMargin * textScaling(), size.width / 4.0F);
     context_->BeginDraw();
     context_->Clear(toColor(backgroundColor_));
     context_->DrawText(text.c_str(), static_cast<UINT32>(text.size()), format.Get(),
                        D2D1::RectF(margin, 0.0F, size.width - margin, size.height), brush.Get());
+    static_cast<void>(drawCorner(hud));  // the message is worth showing without it, too
     return context_->EndDraw();
 }
 

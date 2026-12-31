@@ -152,6 +152,12 @@ TEST_CASE(hold_exit_works) {
     CHECK(hold.filter(Command::Exit) == Command::Exit);
 }
 
+TEST_CASE(hold_hud_can_be_switched) {
+    HoldZoomController hold = pressed();
+    CHECK(hold.filter(Command::ToggleHud) == Command::ToggleHud);
+    CHECK(isAt(hold, 1.0, 960, 540));
+}
+
 TEST_CASE(hold_fullscreen_switch_ends_the_hold) {
     HoldZoomController hold = pressed();
     CHECK(hold.filter(Command::ToggleFullscreen) == Command::ToggleFullscreen);
@@ -169,7 +175,7 @@ TEST_CASE(hold_without_a_press_every_command_works) {
     HoldZoomController hold(kZoomFactor);
     for (const Command command :
          {Command::Exit, Command::ToggleFullscreen, Command::PreviousImage, Command::NextImage,
-          Command::FirstImage, Command::LastImage, Command::None}) {
+          Command::FirstImage, Command::LastImage, Command::ToggleHud, Command::None}) {
         CHECK(hold.filter(command) == command);
     }
 }

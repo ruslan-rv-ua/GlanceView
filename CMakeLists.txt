@@ -29,6 +29,7 @@ add_library(glanceview_core STATIC
   src/core/decode_worker.cpp
   src/core/folder_list.cpp
   src/core/hold_zoom_controller.cpp
+  src/core/hud_text.cpp
   src/core/launch_args.cpp
   src/core/orientation.cpp
   src/core/viewport.cpp
@@ -42,6 +43,7 @@ target_link_libraries(glanceview_core PUBLIC glanceview_options windowscodecs ol
 add_executable(GlanceView
   src/ui/app_window.cpp
   src/ui/d2d_renderer.cpp
+  src/ui/hud_renderer.cpp
   src/ui/main.cpp
   src/ui/startup_trace.cpp
   src/resources/glanceview.rc)
@@ -63,6 +65,7 @@ set(testSources
   tests/test_decode_worker.cpp
   tests/test_folder_list.cpp
   tests/test_hold_zoom_controller.cpp
+  tests/test_hud_text.cpp
   tests/test_launch_args.cpp
   tests/test_orientation.cpp
   tests/test_viewport.cpp
