@@ -6,7 +6,9 @@
 #include <memory>
 #include <string>
 
+#include "core/command_map.h"
 #include "core/decode_worker.h"
+#include "core/wheel_accumulator.h"
 #include "ui/d2d_renderer.h"
 
 namespace glanceview {
@@ -15,6 +17,7 @@ struct WindowOptions {
     bool fullscreen = true;
     COLORREF backgroundColor = RGB(0x10, 0x10, 0x10);
     bool upscaleSmallImages = false;
+    bool loopFolder = true;
     UINT cursorHideMilliseconds = 2500;  // 0 = never hide
 };
 
@@ -56,6 +59,7 @@ private:
     LRESULT handleMessage(UINT message, WPARAM wParam, LPARAM lParam);
 
     bool onKeyDown(WPARAM virtualKey, LPARAM flags);
+    void onMouseWheel(int delta, WORD keys);
     void onMouseMove();
     void onDpiChanged(const RECT& suggested);
     void onDisplayChanged();
@@ -67,6 +71,10 @@ private:
     DecodeOptions decodeOptions() const;
     std::wstring currentPath() const;
     void requestCurrentImage();
+
+    // Moves in the folder and loads the image that becomes the current one. Until its result
+    // arrives, the screen keeps the previous image or message.
+    void navigate(Command command, int steps = 1);
 
     void showCannotOpen(const std::wstring& path);
     void showNoImages();
@@ -95,6 +103,7 @@ private:
 
     std::wstring target_;  // as passed to open()
     FolderList list_;      // only the opened file until the folder has been scanned
+    WheelAccumulator wheel_;
     Screen screen_ = Screen::Loading;
     Screen visibleScreen_ = Screen::Loading;
     ImageSize originalSize_;      // of the image on Screen::Image; the base of all geometry

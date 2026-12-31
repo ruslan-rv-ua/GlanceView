@@ -1,10 +1,11 @@
 #include "ui/app_window.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <utility>
 #include <variant>
 
-#include "core/command_map.h"
 #include "core/viewport.h"
 #include "core/window_geometry.h"
 
@@ -187,6 +188,10 @@ LRESULT AppWindow::handleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             }
             break;
 
+        case WM_MOUSEWHEEL:  // WM_MOUSEHWHEEL, the horizontal one, is ignored
+            onMouseWheel(GET_WHEEL_DELTA_WPARAM(wParam), GET_KEYSTATE_WPARAM(wParam));
+            return 0;
+
         case WM_MOUSEMOVE:
             onMouseMove();
             return 0;
@@ -270,7 +275,8 @@ bool AppWindow::onKeyDown(WPARAM virtualKey, LPARAM flags) {
     const KeyModifiers modifiers{isKeyDown(VK_MENU), isKeyDown(VK_CONTROL), isKeyDown(VK_SHIFT)};
     const bool isRepeat = (HIWORD(flags) & KF_REPEAT) != 0;
 
-    switch (mapKey(static_cast<unsigned int>(virtualKey), modifiers)) {
+    const Command command = mapKey(static_cast<unsigned int>(virtualKey), modifiers);
+    switch (command) {
         case Command::Exit:
             DestroyWindow(window_);
             return true;
@@ -279,10 +285,25 @@ bool AppWindow::onKeyDown(WPARAM virtualKey, LPARAM flags) {
                 toggleFullscreen();
             }
             return true;
+        case Command::PreviousImage:
+        case Command::NextImage:
+        case Command::FirstImage:
+        case Command::LastImage:
+            navigate(command);
+            return true;
         case Command::None:
             break;
     }
     return false;
+}
+
+void AppWindow::onMouseWheel(int delta, WORD keys) {
+    // Ctrl+wheel is reserved for zoom (doc-1 §6). Touchpads also send it for a pinch.
+    if ((keys & MK_CONTROL) != 0) {
+        return;
+    }
+    const int steps = wheel_.add(delta);
+    navigate(steps > 0 ? Command::PreviousImage : Command::NextImage, std::abs(steps));
 }
 
 void AppWindow::toggleFullscreen() {
@@ -419,6 +440,32 @@ std::wstring AppWindow::currentPath() const {
 void AppWindow::requestCurrentImage() {
     screen_ = Screen::Loading;
     worker_->show(currentPath(), decodeOptions());
+}
+
+void AppWindow::navigate(Command command, int steps) {
+    const std::size_t before = list_.index();
+    for (int i = 0; i < steps; ++i) {
+        switch (command) {
+            case Command::PreviousImage:
+                list_.previous(options_.loopFolder);
+                break;
+            case Command::NextImage:
+                list_.next(options_.loopFolder);
+                break;
+            case Command::FirstImage:
+                list_.first();
+                break;
+            case Command::LastImage:
+                list_.last();
+                break;
+            default:
+                return;
+        }
+    }
+    // Always equal until the folder has been scanned: the list has one entry at most.
+    if (list_.index() != before) {
+        worker_->show(currentPath(), decodeOptions());
+    }
 }
 
 void AppWindow::showCannotOpen(const std::wstring& path) {

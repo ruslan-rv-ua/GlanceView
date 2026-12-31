@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-31T01:27:05Z'
+updated_date: '2026-12-31T01:51:10Z'
 labels:
   - architecture
   - spec
@@ -42,7 +42,7 @@ GlanceView/
 │   │   └── decode_worker.h / .cpp      # one worker thread, generation numbers, result callback
 │   ├── ui/                     # thin Win32 + Direct2D + DirectWrite shell (GlanceView.exe)
 │   │   ├── main.cpp                    # wWinMain, startup order
-│   │   ├── app_window.h / .cpp         # WndProc, monitor choice, fullscreen toggle, cursor hiding
+│   │   ├── app_window.h / .cpp         # WndProc, commands, monitor choice, fullscreen, cursor hiding
 │   │   ├── startup_trace.h / .cpp      # --trace-startup: time marks, DPI awareness
 │   │   ├── d2d_renderer.h / .cpp       # render target, image, error and empty screens, device loss
 │   │   └── hud_renderer.h / .cpp       # DirectWrite corner HUD
@@ -89,6 +89,8 @@ When a folder is opened, its scan runs before step 5. Whether the target is a fi
 
 A running decode or scan cannot be interrupted. The worker looks for newer requests after each of them, so a request waits for one such call at most.
 
+While a navigation key is held, the worker takes the last requested image each time it becomes free, and the requests in between are never decoded. If a decode takes longer than the key repeat (about 33 ms), its result is already outdated when it is ready. With large photos the picture therefore changes only when the key is released.
+
 Every request has a generation number that grows. An image is current until the next request, a folder list until the next `open`. Outdated results are dropped in two places. The worker checks the generation and calls the callback in one step under its lock. The UI checks `isCurrent` for results that were already in the message queue.
 
 `decode_worker` knows no window handles and hands its results to callbacks. `app_window` posts them as `WM_APP_DECODED` and `WM_APP_FOLDER_READY`. The message carries a pointer that the window owns; if `PostMessage` fails, the worker frees the result itself.
@@ -108,13 +110,16 @@ Two rules keep the picture in place when the bitmap is replaced:
 
 `d2d_renderer` chooses the interpolation by the scale of the bitmap it draws, not of the original: `HIGH_QUALITY_CUBIC` when the bitmap is reduced, `LINEAR` at 1:1 and above.
 
+During navigation the previous image or message stays on screen until the first result of the new image arrives, so there is no dark flash. The path of the current image and the picture on screen can therefore differ for a moment.
+
 After a resize the fit view is drawn from the full-resolution bitmap; nothing is decoded again.
 
 ### 3.4 Input
 `app_window` translates messages into core calls and draws the resulting state:
 
 - `WM_KEYDOWN` / `WM_SYSKEYDOWN` → `command_map` (virtual key codes, never `WM_CHAR`). The `WM_SYSCHAR` that follows `Alt+Enter` (it would beep) and the `WM_SYSKEYDOWN` of `F10` (it would open the menu loop) are consumed.
-- `WM_MOUSEWHEEL` → `wheel_accumulator`: deltas are summed to 120 units per step; the remainder is reset when the direction changes. `WM_MOUSEHWHEEL` is ignored.
+- `WM_MOUSEWHEEL` → `wheel_accumulator`: deltas are summed to 120 units per step; the remainder is reset when the direction changes. `WM_MOUSEHWHEEL` is ignored. The wheel with `Ctrl` is ignored too: it is reserved for zoom (doc-1 §6), and touchpads send it for a pinch.
+- Navigation commands from keys and wheel meet in `AppWindow::navigate`. It moves in `FolderList` and sends one `show` request, however many steps were made, and none if the current image stays the same. Until the folder has been scanned, the list has only the opened file, so navigation does nothing; the input is not remembered.
 - `WM_LBUTTONDOWN` → `SetCapture` and `hold_zoom_controller.press`. `WM_LBUTTONUP`, `WM_CAPTURECHANGED`, `WM_CANCELMODE` and `WM_KILLFOCUS` end the hold; repeated end events are harmless.
 - The cursor is hidden through `WM_SETCURSOR` with `SetCursor(nullptr)`, not through the `ShowCursor` counter.
 

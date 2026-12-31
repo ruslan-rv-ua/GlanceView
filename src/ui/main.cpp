@@ -67,6 +67,7 @@ int run(HINSTANCE instance) {
     const WindowOptions options{.fullscreen = config.fullscreen,
                                 .backgroundColor = config.backgroundColor,
                                 .upscaleSmallImages = config.upscaleSmallImages,
+                                .loopFolder = config.loopFolder,
                                 .cursorHideMilliseconds = cursorHideMilliseconds(config)};
 
     AppWindow window;

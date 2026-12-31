@@ -31,6 +31,7 @@ add_library(glanceview_core STATIC
   src/core/launch_args.cpp
   src/core/orientation.cpp
   src/core/viewport.cpp
+  src/core/wheel_accumulator.cpp
   src/core/wic_loader.cpp
   src/core/window_geometry.cpp)
 target_include_directories(glanceview_core PUBLIC src)
@@ -63,6 +64,7 @@ set(testSources
   tests/test_launch_args.cpp
   tests/test_orientation.cpp
   tests/test_viewport.cpp
+  tests/test_wheel_accumulator.cpp
   tests/test_wic_loader.cpp
   tests/test_window_geometry.cpp)
 add_executable(glanceview_tests tests/test_main.cpp ${testSources})

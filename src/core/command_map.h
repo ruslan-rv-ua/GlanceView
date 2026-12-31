@@ -6,6 +6,10 @@ enum class Command {
     None,
     Exit,
     ToggleFullscreen,
+    PreviousImage,
+    NextImage,
+    FirstImage,
+    LastImage,
 };
 
 struct KeyModifiers {

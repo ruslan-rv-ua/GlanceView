@@ -15,6 +15,18 @@ Command mapKey(unsigned int virtualKey, KeyModifiers modifiers) {
             return noModifiers ? Command::ToggleFullscreen : Command::None;
         case VK_RETURN:
             return onlyAlt ? Command::ToggleFullscreen : Command::None;
+        case VK_LEFT:
+        case VK_BACK:
+        case VK_PRIOR:
+            return noModifiers ? Command::PreviousImage : Command::None;
+        case VK_RIGHT:
+        case VK_SPACE:
+        case VK_NEXT:
+            return noModifiers ? Command::NextImage : Command::None;
+        case VK_HOME:
+            return noModifiers ? Command::FirstImage : Command::None;
+        case VK_END:
+            return noModifiers ? Command::LastImage : Command::None;
         default:
             return Command::None;
     }

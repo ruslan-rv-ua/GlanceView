@@ -2,7 +2,7 @@
 
 Ultra-fast, lightweight, open-source Windows image viewer inspired by **FastStone MaxView**.
 
-> **Status:** in development. There is no program to download yet. The current source already opens an image or a folder and shows the image fitted to the screen; the press-and-hold zoom and moving to the next image are still missing. The highlights below describe the goals of `v0.1 MVP`.
+> **Status:** in development. There is no program to download yet. The current source already opens an image or a folder and shows the image fitted to the screen, and moves through the images of the folder; the press-and-hold zoom is still missing. The highlights below describe the goals of `v0.1 MVP`.
 
 ## Highlights
 - **Instant startup (target: window on screen within 50 ms):** native C++20 + Win32 + Direct2D + WIC, zero splash screen, zero managed runtime.
@@ -16,7 +16,17 @@ GlanceView.exe "C:\Photos\sunset.jpg"
 GlanceView.exe "C:\Photos"
 ```
 
-A folder opens with its first image. `F11` or `Alt+Enter` switches between fullscreen and a window, `Esc` closes the program.
+A folder opens with its first image. An opened file is shown together with the other images of its folder, in the order of Explorer sorted by name.
+
+| Input | Action |
+|---|---|
+| Wheel up, `←`, `Backspace`, `PgUp` | previous image |
+| Wheel down, `→`, `Space`, `PgDn` | next image |
+| `Home` / `End` | first / last image |
+| `F11`, `Alt+Enter` | switch between fullscreen and a window |
+| `Esc` | close the program |
+
+After the last image comes the first one again, unless `LoopFolder=0` is set. While a key is held, large photos are skipped, and the one where you stop is shown.
 
 - **Formats:** JPEG, PNG, BMP, GIF (first frame), TIFF (first page) and ICO. WebP, HEIC, AVIF and JPEG XL work when the Windows codec for them is installed.
 - Photos are turned upright by their EXIF orientation. Transparent parts show the background color.
