@@ -105,7 +105,7 @@ HRESULT D2dRenderer::drawBackground() {
     return context_->EndDraw();
 }
 
-HRESULT D2dRenderer::drawImage(const FitView& place) {
+HRESULT D2dRenderer::drawImage(const ImagePlace& place) {
     context_->BeginDraw();
     context_->Clear(toColor(backgroundColor_));
     if (image_) {

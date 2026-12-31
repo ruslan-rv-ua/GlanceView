@@ -2,7 +2,7 @@
 id: doc-1
 title: GlanceView PRD
 created_date: '2026-12-30T19:06:59Z'
-updated_date: '2026-12-31T01:42:46Z'
+updated_date: '2026-12-31T02:12:17Z'
 labels:
   - prd
   - spec
@@ -82,6 +82,7 @@ The exact formulas and test cases are in `doc-2` §4.
 - **Mouse wheel while holding:** each step multiplies or divides the scale by `1.25`, keeping the point under the cursor. Range: from `1.5×` fit up to `10×` fit or 100%, whichever is larger.
 - **Release, lost mouse capture or lost focus:** immediately returns to fit-to-screen.
 - Every new hold starts at the configured `ZoomFactor`.
+- **Changes on screen while holding:** a next image that was requested before the press and arrives now is shown enlarged as well. If it cannot be opened, the hold ends. A press without an image on screen does nothing.
 - **In windowed mode** the click that activates the window also starts the zoom.
 - **Keys while holding:** `Esc` exits. `F11` / `Alt+Enter` end the hold and toggle the mode. Navigation keys and the right mouse button are ignored. `I` works as usual.
 - **Cursor:** hidden while holding. In fullscreen it also hides after inactivity (`CursorHideSec=2.5`, `0` to disable) and returns on mouse move.
@@ -153,7 +154,7 @@ Section `[Viewer]`:
 | State | Enter | LMB | Leave |
 |---|---|---|---|
 | **Fit** | start, new image, `0` | press → Hold | — |
-| **Hold** | LMB press in Fit | move pans, release → Fit | release, lost capture or focus → Fit |
+| **Hold** | LMB press in Fit | move pans, release → Fit | release, lost capture or focus, `F11` → Fit; a file that cannot be opened → error screen; a new image stays in Hold |
 | **Sticky** | `Ctrl+Wheel`, `+`, `-` or `1` in Fit | press and drag pans 1:1, release keeps the zoom | `0` or a new image → Fit; `1` at 100% → Fit |
 
 `1` in Sticky at another scale switches to 100%. Zoom keys are ignored during Hold.

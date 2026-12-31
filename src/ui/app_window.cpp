@@ -1,12 +1,13 @@
 #include "ui/app_window.h"
 
+#include <windowsx.h>
+
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <utility>
 #include <variant>
 
-#include "core/viewport.h"
 #include "core/window_geometry.h"
 
 namespace glanceview {
@@ -55,6 +56,11 @@ bool isKeyDown(int virtualKey) {
     return (GetKeyState(virtualKey) & 0x8000) != 0;
 }
 
+// The mouse position in the client area. Negative on the left of a captured window.
+POINT cursorFrom(LPARAM lParam) {
+    return {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+}
+
 // Runs on the worker thread. If posting fails, the result stays with the worker, which frees it.
 template <typename Result>
 void post(HWND window, UINT message, std::unique_ptr<Result>& result) {
@@ -77,6 +83,7 @@ HRESULT AppWindow::create(HINSTANCE instance, HWND previousForeground,
                           const WindowOptions& options) {
     options_ = options;
     fullscreen_ = options.fullscreen;
+    hold_ = HoldZoomController(options.zoomFactor);
     GetCursorPos(&lastCursor_);
 
     WNDCLASSEXW windowClass{};
@@ -193,8 +200,30 @@ LRESULT AppWindow::handleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             return 0;
 
         case WM_MOUSEMOVE:
-            onMouseMove();
+            onMouseMove(cursorFrom(lParam));
             return 0;
+
+        // The class has no CS_DBLCLKS: every press arrives here at once, also a quick second one.
+        case WM_LBUTTONDOWN:
+            onLeftButtonDown(cursorFrom(lParam));
+            return 0;
+
+        case WM_LBUTTONUP:
+        case WM_CAPTURECHANGED:
+        case WM_KILLFOCUS:
+            endHold();
+            return 0;
+
+        case WM_CANCELMODE:
+            endHold();
+            break;
+
+        case WM_RBUTTONDOWN:
+        case WM_RBUTTONUP:
+            if (hold_.ignoresRightButton()) {
+                return 0;
+            }
+            break;
 
         case WM_SETCURSOR:
             if (cursorHidden_ && LOWORD(lParam) == HTCLIENT) {
@@ -276,25 +305,31 @@ bool AppWindow::onKeyDown(WPARAM virtualKey, LPARAM flags) {
     const bool isRepeat = (HIWORD(flags) & KF_REPEAT) != 0;
 
     const Command command = mapKey(static_cast<unsigned int>(virtualKey), modifiers);
-    switch (command) {
+    if (command == Command::ToggleFullscreen && isRepeat) {
+        return true;
+    }
+    const bool wasHolding = hold_.isHolding();
+    const Command allowed = hold_.filter(command);
+    if (wasHolding && !hold_.isHolding()) {
+        leaveHold();
+    }
+    switch (allowed) {
         case Command::Exit:
             DestroyWindow(window_);
-            return true;
+            break;
         case Command::ToggleFullscreen:
-            if (!isRepeat) {
-                toggleFullscreen();
-            }
-            return true;
+            toggleFullscreen();
+            break;
         case Command::PreviousImage:
         case Command::NextImage:
         case Command::FirstImage:
         case Command::LastImage:
-            navigate(command);
-            return true;
+            navigate(allowed);
+            break;
         case Command::None:
             break;
     }
-    return false;
+    return command != Command::None;
 }
 
 void AppWindow::onMouseWheel(int delta, WORD keys) {
@@ -303,6 +338,12 @@ void AppWindow::onMouseWheel(int delta, WORD keys) {
         return;
     }
     const int steps = wheel_.add(delta);
+    if (hold_.isHolding()) {
+        if (hold_.wheel(steps, fitPlace().scale)) {
+            redraw();
+        }
+        return;
+    }
     navigate(steps > 0 ? Command::PreviousImage : Command::NextImage, std::abs(steps));
 }
 
@@ -386,6 +427,9 @@ void AppWindow::onDecoded(std::unique_ptr<DecodedImage> image) {
     originalSize_ = data->originalSize;
     imageComplete_ = image->complete;
     image.reset();  // the pixels are on the GPU now
+    if (isFirst) {
+        hold_.anotherImage(fitPlace().scale);
+    }
     if (FAILED(uploaded)) {
         onRendererError(uploaded);
         return;
@@ -468,10 +512,46 @@ void AppWindow::navigate(Command command, int steps) {
     }
 }
 
+void AppWindow::onLeftButtonDown(POINT cursor) {
+    if (screen_ != Screen::Image) {
+        return;  // nothing to enlarge
+    }
+    SetCapture(window_);  // first, because it reports a lost capture if the last release got lost
+    wheel_.reset();
+    hold_.press(cursor, fitPlace().scale);
+    hideCursor();
+    redraw();
+}
+
+void AppWindow::endHold() {
+    if (hold_.end()) {
+        leaveHold();
+        redraw();
+    }
+}
+
+// The hold is over: the mouse works as usual again, and the next paint draws the fit view.
+void AppWindow::leaveHold() {
+    wheel_.reset();
+    showCursor();
+    restartCursorTimer();
+    if (GetCapture() == window_) {
+        ReleaseCapture();
+    }
+    InvalidateRect(window_, nullptr, FALSE);
+}
+
+ImagePlace AppWindow::fitPlace() const {
+    return fitView(originalSize_, clientSize(), options_.upscaleSmallImages);
+}
+
 void AppWindow::showCannotOpen(const std::wstring& path) {
     screen_ = Screen::CannotOpen;
     message_ = L"Cannot open: " + displayName(path);
     renderer_.clearImage();
+    if (hold_.end()) {
+        leaveHold();
+    }
     redraw();
 }
 
@@ -509,9 +589,12 @@ void AppWindow::paint() {
 
 HRESULT AppWindow::draw(ImageSize client) {
     switch (screen_) {
-        case Screen::Image:
+        case Screen::Image: {
+            const ImagePlace fit = fitView(originalSize_, client, options_.upscaleSmallImages);
+            const auto& loupe = hold_.loupe();
             return renderer_.drawImage(
-                fitView(originalSize_, client, options_.upscaleSmallImages));
+                loupe ? loupeView(originalSize_, client, fit, loupe->scale, loupe->cursor) : fit);
+        }
         case Screen::CannotOpen:
         case Screen::NoImages:
             return renderer_.drawMessage(message_);
@@ -553,7 +636,13 @@ void AppWindow::moveBackIfUnreachable() {
     }
 }
 
-void AppWindow::onMouseMove() {
+void AppWindow::onMouseMove(POINT position) {
+    if (hold_.isHolding()) {
+        if (hold_.move(position)) {
+            redraw();
+        }
+        return;  // the cursor stays hidden
+    }
     // Windows also sends WM_MOUSEMOVE when only the window changed, not the cursor.
     POINT cursor{};
     if (!GetCursorPos(&cursor) || (cursor.x == lastCursor_.x && cursor.y == lastCursor_.y)) {

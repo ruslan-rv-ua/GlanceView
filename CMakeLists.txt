@@ -28,6 +28,7 @@ add_library(glanceview_core STATIC
   src/core/config.cpp
   src/core/decode_worker.cpp
   src/core/folder_list.cpp
+  src/core/hold_zoom_controller.cpp
   src/core/launch_args.cpp
   src/core/orientation.cpp
   src/core/viewport.cpp
@@ -61,6 +62,7 @@ set(testSources
   tests/test_config.cpp
   tests/test_decode_worker.cpp
   tests/test_folder_list.cpp
+  tests/test_hold_zoom_controller.cpp
   tests/test_launch_args.cpp
   tests/test_orientation.cpp
   tests/test_viewport.cpp

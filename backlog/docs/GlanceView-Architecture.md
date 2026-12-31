@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-31T01:51:10Z'
+updated_date: '2026-12-31T02:23:44Z'
 labels:
   - architecture
   - spec
@@ -120,8 +120,10 @@ After a resize the fit view is drawn from the full-resolution bitmap; nothing is
 - `WM_KEYDOWN` / `WM_SYSKEYDOWN` → `command_map` (virtual key codes, never `WM_CHAR`). The `WM_SYSCHAR` that follows `Alt+Enter` (it would beep) and the `WM_SYSKEYDOWN` of `F10` (it would open the menu loop) are consumed.
 - `WM_MOUSEWHEEL` → `wheel_accumulator`: deltas are summed to 120 units per step; the remainder is reset when the direction changes. `WM_MOUSEHWHEEL` is ignored. The wheel with `Ctrl` is ignored too: it is reserved for zoom (doc-1 §6), and touchpads send it for a pinch.
 - Navigation commands from keys and wheel meet in `AppWindow::navigate`. It moves in `FolderList` and sends one `show` request, however many steps were made, and none if the current image stays the same. Until the folder has been scanned, the list has only the opened file, so navigation does nothing; the input is not remembered.
-- `WM_LBUTTONDOWN` → `SetCapture` and `hold_zoom_controller.press`. `WM_LBUTTONUP`, `WM_CAPTURECHANGED`, `WM_CANCELMODE` and `WM_KILLFOCUS` end the hold; repeated end events are harmless.
-- The cursor is hidden through `WM_SETCURSOR` with `SetCursor(nullptr)`, not through the `ShowCursor` counter.
+- `WM_LBUTTONDOWN` → `SetCapture` and `hold_zoom_controller.press`. `WM_LBUTTONUP`, `WM_CAPTURECHANGED`, `WM_CANCELMODE` and `WM_KILLFOCUS` end the hold; repeated end events are harmless. The window class has no `CS_DBLCLKS`, so a quick second press is an ordinary press.
+- During a hold every key goes through `hold_zoom_controller.filter`, `WM_MOUSEWHEEL` changes the scale, and the right button is not passed on to Windows, so it opens no context menu. The wheel remainder is reset when a hold starts and when it ends. If the cursor leaves the window in windowed mode, Windows sends the wheel to the window under it, although the mouse is captured.
+- Press, move and wheel draw at once instead of waiting for an empty message queue. Each frame waits for the next refresh of the monitor, and Windows merges the mouse moves that arrive meanwhile, so they do not pile up.
+- The cursor is hidden through `WM_SETCURSOR` with `SetCursor(nullptr)`, not through the `ShowCursor` counter. Windows sends no `WM_SETCURSOR` while the mouse is captured, so the press also calls `SetCursor` itself. The end of a hold shows the cursor and starts the inactivity timer again.
 
 ### 3.5 Configuration (`decision-2`)
 `main.cpp` collects the two folders, `config` does the rest: `configCandidates` builds the paths, `loadConfig` reads the first existing file, `parseConfig` turns the text into `Config` and warnings.
@@ -142,26 +144,32 @@ All values are in **physical pixels**; the render target DPI is fixed at 96 (`de
 fit    = min(W / imageW, H / imageH);  if UpscaleSmallImages=0: fit = min(fit, 1.0)
          // the fit view is then rounded: size to the nearest pixel (at least 1), x0 and y0 down
 s      = max(fit * ZoomFactor, 1.0)                       // scale at the start of a hold
-s'     = clamp(s * 1.25^n, 1.5*fit, max(10*fit, 1.0))     // after n wheel steps while holding
+s'     = clamp(s * 1.25, 1.5*fit, max(10*fit, 1.0))       // after each wheel step up; down: s / 1.25
 ```
 For each axis separately (shown for x):
 ```text
 w   = fit * imageW;   x0 = (W - w) / 2                    // image rectangle in the fit view
-S   = s * imageW                                          // enlarged size
-c   = cursor position in the client area
-f   = clamp((c - x0) / w, 0, 1)                           // part of the image under the cursor
-off = S <= W ? (S - W) / 2                                // centered, no pan
-             : clamp(f * S - c, 0, S - W)
+S   = round(s * imageW)                                   // enlarged size, at least 1
+c   = clamp(cursor position in the client area, x0, x0 + w - 1)
+f   = c == x0 + w - 1 ? 1 : (c - x0) / w                  // part of the image under the cursor
+off = S <= W ? (S - W) / 2                                // centered, no pan; rounded up
+             : clamp(round(f * S - c), 0, S - W)
 ```
 The enlarged image is drawn from `-off` to `-off + S`.
 
-In the fit view `w`, `x0` and their vertical counterparts are whole pixels. An image shown at 100% would be blurred if it started between two pixels.
+All sizes and positions are whole pixels, in the fit view and in the loupe. An image shown at 100% would be blurred if it started between two pixels. The point under the cursor therefore moves by up to half a pixel, which cannot be seen.
+
+Two details of `c` and `f`:
+
+- The cursor is first moved to the nearest pixel of the image. Without that, a cursor outside the window (the mouse is captured) would push the picture back from the edge it has reached.
+- The last pixel of the image counts as its edge. A cursor stops at the last pixel of the screen, so with `f = (c - x0) / w` alone the last pixels of a large photo could never be shown in fullscreen.
 
 Properties:
 - The image point under the cursor stays there, unless clamping to the image bounds prevents it.
 - Moving the cursor across the image in the fit view reaches both edges of the enlarged image.
 - A click in the empty margin behaves like a click on the nearest image edge.
 - `off` depends only on the current cursor position and scale, so there is no accumulated error and the wheel keeps the anchor.
+- The limits of the scale apply after every wheel step, so at a limit the first step back already has an effect. Going up and back by the same number of steps gives exactly 100% again, unless a limit was reached.
 
 ### 4.2 Test cases
 Window 1920×1080, `ZoomFactor=3`, `UpscaleSmallImages=0`.
@@ -180,6 +188,19 @@ Window 1920×1080, `ZoomFactor=3`, `UpscaleSmallImages=0`.
 | 10 | any | release, then press again | back to fit, then `s` at its start value |
 | 11 | any | lost capture without release | back to fit |
 | 12 | any | navigation command while holding | ignored |
+| 13 | 8000×4500 | cursor at the last pixel of the screen, x = 1919 | `off.x` 6080 |
+| 14 | 8000×4500 | captured cursor outside the window, x = −500 / x = 30000 | `off.x` 0 / 6080 |
+
+### 4.3 Rules of a hold
+`hold_zoom_controller` keeps only the scale and the cursor position; `viewport` turns them into a place on screen with every frame.
+
+- A hold starts only when an image is on the screen. A press on the empty background, on the error screen or on the empty screen does nothing, and an image that arrives afterwards appears in the fit view.
+- A hold may start on the screen-size version. All geometry uses the original size, so the full resolution takes exactly the same place and only the sharpness changes.
+- After a navigation key the previous image is still shown, and a hold starts on it. When the new image arrives during the hold, it is shown enlarged as well, with its own start scale and the current cursor position. The user still holds the button, so ending the loupe would feel like a fault.
+- If the new file cannot be opened, the hold ends and the error screen appears.
+- `F11` and `Alt+Enter` end the hold; a new press is needed afterwards. A repeated `F11` of a held key does nothing.
+- If the window changes its size during a hold in another way, the scale stays and the place is computed again.
+- After the loss of the graphics device the image is decoded again and the hold continues at the start scale.
 
 ## 5. Error Handling & Resilience (`decision-7`)
 - **Decode failure:** `decodeImage` returns a typed error; the renderer shows `Cannot open: <filename>` on the background; navigation and `Esc` keep working. Out of memory is handled the same way.

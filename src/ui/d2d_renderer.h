@@ -36,7 +36,7 @@ public:
 
     // Each draws the whole client area and shows it.
     HRESULT drawBackground();
-    HRESULT drawImage(const FitView& place);
+    HRESULT drawImage(const ImagePlace& place);
     HRESULT drawMessage(const std::wstring& text);
 
 private:

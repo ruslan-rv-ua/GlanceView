@@ -8,6 +8,8 @@
 
 #include "core/command_map.h"
 #include "core/decode_worker.h"
+#include "core/hold_zoom_controller.h"
+#include "core/viewport.h"
 #include "core/wheel_accumulator.h"
 #include "ui/d2d_renderer.h"
 
@@ -18,6 +20,7 @@ struct WindowOptions {
     COLORREF backgroundColor = RGB(0x10, 0x10, 0x10);
     bool upscaleSmallImages = false;
     bool loopFolder = true;
+    double zoomFactor = 3.0;
     UINT cursorHideMilliseconds = 2500;  // 0 = never hide
 };
 
@@ -60,7 +63,8 @@ private:
 
     bool onKeyDown(WPARAM virtualKey, LPARAM flags);
     void onMouseWheel(int delta, WORD keys);
-    void onMouseMove();
+    void onLeftButtonDown(POINT cursor);
+    void onMouseMove(POINT position);
     void onDpiChanged(const RECT& suggested);
     void onDisplayChanged();
     void onDecoded(std::unique_ptr<DecodedImage> image);
@@ -76,6 +80,10 @@ private:
     // arrives, the screen keeps the previous image or message.
     void navigate(Command command, int steps = 1);
 
+    void endHold();    // returns from the loupe to the fit view, if there is a hold
+    void leaveHold();  // after hold_ has ended: capture, cursor, wheel
+
+    ImagePlace fitPlace() const;
     void showCannotOpen(const std::wstring& path);
     void showNoImages();
     void redraw();
@@ -104,6 +112,7 @@ private:
     std::wstring target_;  // as passed to open()
     FolderList list_;      // only the opened file until the folder has been scanned
     WheelAccumulator wheel_;
+    HoldZoomController hold_{options_.zoomFactor};  // a hold starts only on Screen::Image
     Screen screen_ = Screen::Loading;
     Screen visibleScreen_ = Screen::Loading;
     ImageSize originalSize_;      // of the image on Screen::Image; the base of all geometry

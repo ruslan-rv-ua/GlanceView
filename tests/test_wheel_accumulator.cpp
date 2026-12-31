@@ -54,3 +54,12 @@ TEST_CASE(wheel_zero_delta_changes_nothing) {
     CHECK(wheel.add(0) == 0);
     CHECK(wheel.add(-20) == -1);
 }
+
+// The wheel changes its meaning when a hold starts or ends.
+TEST_CASE(wheel_reset_drops_the_remainder) {
+    WheelAccumulator wheel;
+    CHECK(wheel.add(100) == 0);
+    wheel.reset();
+    CHECK(wheel.add(100) == 0);
+    CHECK(wheel.add(20) == 1);
+}

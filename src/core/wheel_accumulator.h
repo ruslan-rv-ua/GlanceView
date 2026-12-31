@@ -9,6 +9,9 @@ public:
     // What is left counts for the next call, but only in the same direction.
     int add(int delta);
 
+    // Forgets what is left. Call it when the wheel starts to mean something else.
+    void reset() { remainder_ = 0; }
+
 private:
     int remainder_ = 0;
 };
