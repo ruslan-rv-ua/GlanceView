@@ -1,16 +1,15 @@
 ---
 id: TASK-11
-title: README and Scoop packaging
+title: User documentation for v0.2
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:33Z'
-updated_date: '2026-12-30T23:07:02Z'
+updated_date: '2026-12-31T01:42:51Z'
 field_updated_at:
-  content: '2026-12-30T23:07:02.632Z'
-  labels: '2026-12-30T23:07:02.632Z'
+  labels: '2026-12-31T01:42:46.139Z'
+  content: '2026-12-31T01:42:51.944Z'
 labels:
   - docs
-  - scoop
 milestone: m-1
 dependencies:
   - TASK-7
@@ -28,6 +27,7 @@ dependencies:
   - TASK-25
   - TASK-26
   - TASK-27
+  - TASK-28
 documentation:
   - doc-1
   - doc-3
@@ -44,18 +44,17 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Finalize user-facing README.md (features, hotkeys, glanceview.ini reference, Total Commander setup, MIT license), update CHANGELOG.md, and prepare Scoop manifest with MIT license and persist for glanceview.ini.
+Finalize the user documentation for v0.2: README.md (features, hotkeys, glanceview.ini reference, Total Commander setup, known limitations) and CHANGELOG.md. The Scoop manifest and the installation section of the README moved to TASK-28 on 2026-12-31, because Scoop is wanted already in v0.1.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 README.md clearly documents controls, configuration with the key table, Total Commander setup, known limitations and build steps
 - [ ] #2 README.md matches the behaviour of the released version
-- [ ] #3 Scoop manifest installs GlanceView cleanly with shim and persisted glanceview.ini; an empty persisted file works as defaults
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 README and Scoop manifest reviewed and tested locally
-- [ ] #2 Branch is rebased on develop without conflicts and ready for git flow feature finish
+- [ ] #1 Branch is rebased on develop without conflicts and ready for git flow feature finish
+- [ ] #2 README.md reviewed against the running program
 <!-- DOD:END -->

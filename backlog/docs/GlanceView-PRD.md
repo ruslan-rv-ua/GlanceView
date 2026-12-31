@@ -2,7 +2,7 @@
 id: doc-1
 title: GlanceView PRD
 created_date: '2026-12-30T19:06:59Z'
-updated_date: '2026-12-30T23:04:47Z'
+updated_date: '2026-12-31T01:42:46Z'
 labels:
   - prd
   - spec
@@ -128,6 +128,10 @@ Section `[Viewer]`:
 - Images above the GPU texture limit are not shown at their real pixels.
 - The folder list is not updated while the window is open.
 
+### 3.8 Distribution
+- A portable zip with its SHA-256 on the GitHub releases page, built by CI from a `v*` tag.
+- A Scoop manifest (`MIT`) in the author's own bucket with a persisted `glanceview.ini`.
+
 ## 4. Milestone 2 — `v0.2 Daily Driver`
 
 ### 4.1 Features
@@ -143,7 +147,7 @@ Section `[Viewer]`:
 - **Minimal Context Menu (RMB) & Hotkey Help (`F1`):** zero chrome until invoked.
 - **Open in Explorer (`F3`) & Live Folder Watcher:** reveal current file in Explorer and refresh list on external folder changes.
 - **App Icon (`.ico`).**
-- **README, CHANGELOG & Scoop Packaging:** user documentation and Scoop manifest (`MIT`) with persisted `glanceview.ini`.
+- **User documentation:** complete README (controls, settings, Total Commander setup) and CHANGELOG.
 
 ### 4.2 View states
 | State | Enter | LMB | Leave |
