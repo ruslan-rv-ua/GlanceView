@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-31T05:05:37Z'
+updated_date: '2026-12-31T06:36:57Z'
 labels:
   - architecture
   - spec
@@ -31,7 +31,8 @@ GlanceView/
 │   └── measure-startup.ps1         # T_window / T_image, median of 20 launches
 ├── src/
 │   ├── core/                   # glanceview_core static library (TDD via CTest)
-│   │   ├── config.h / .cpp             # INI text → Config + warnings; lookup over given paths
+│   │   ├── config.h / .cpp             # INI text → Config + warnings; lookup; changing and saving single keys
+│   │   ├── config_saver.h / .cpp       # saves changed keys on a background thread
 │   │   ├── launch_args.h / .cpp        # command line → target path (first one, stray quote removed), options
 │   │   ├── folder_list.h / .cpp        # one-entry list, folder scan, extension list, sort, navigation
 │   │   ├── viewport.h / .cpp           # fit and loupe geometry in physical pixels
@@ -58,7 +59,7 @@ GlanceView/
 │       └── glanceview_small.svg        # its source for 16–32 px, with fewer details
 └── tests/                      # glanceview_tests.exe (CTest, never bundled in release exe)
     ├── test_runner.h, test_main.cpp    # minimal test registry, --run <name>
-    ├── temporary_file.h                # test file in the temporary folder, deleted after the test
+    ├── temporary_file.h, temporary_folder.h # test file or folder, deleted after the test
     ├── test_*.cpp                      # one file per core module
     └── data/                           # EXIF orientations 1–8, corrupt JPEG, PNG with alpha, GIF with a
                                         # partial first frame, two-size icon, Cyrillic file name
@@ -89,6 +90,7 @@ When a folder is opened, its scan runs before step 5. Whether the target is a fi
 |---|---|---|
 | UI | messages, state machine, Direct2D, upload to the GPU | decoding, folder scan, waiting for the worker |
 | Worker (one) | WIC decoding, folder scan; own COM initialization and WIC factory | access to the window except `PostMessage` |
+| Saver (only while something is being saved) | reading and writing `glanceview.ini` after a key press (§3.5) | access to the window |
 
 `DecodeWorker` takes two kinds of requests and never makes the caller wait:
 
@@ -104,6 +106,8 @@ Every request has a generation number that grows. An image is current until the 
 `decode_worker` knows no window handles and hands its results to callbacks. `app_window` posts them as `WM_APP_DECODED` and `WM_APP_FOLDER_READY`. The message carries a pointer that the window owns; if `PostMessage` fails, the worker frees the result itself.
 
 On exit nobody waits for a running decode. Destroying the `DecodeWorker` only tells its detached thread to stop, and no callback runs after that. The process ends with `TerminateProcess`: at a normal exit the thread library frees data that a running thread still needs, which sometimes aborts the process, and the exit code of a DLL can hang on a lock of the stopped thread.
+
+Only a running save of the settings is awaited, after the window has closed and for at most 2 seconds. It normally takes a few milliseconds, so `Esc` right after `I` loses nothing.
 
 ### 3.3 Image lifecycle (`decision-6`)
 1. Decode to the fit size of the current window, apply EXIF orientation, premultiply → `ImageData`.
@@ -143,6 +147,18 @@ After a resize the fit view is drawn from the full-resolution bitmap; nothing is
 - Keys outside `[Viewer]` and keys of later versions are unknown keys.
 - A file that exists but cannot be read, or is larger than 64 KB, means defaults and a warning; the next path is not tried. A folder with that name is skipped.
 - `main.cpp` writes the warnings to the debug output as `<path>(<line>): <problem>: <key>`.
+
+**Saving.** `I` saves `ShowHud`, and `F11` or `Alt+Enter` saves `Fullscreen`. `app_window` first shows the change and then calls `ConfigSaver::save`, which returns at once. `ConfigSaver` starts a thread that lives only while there is something to save; of several quick changes of a key it writes the last one. The decode worker is not used, because it may be busy with a large photo for seconds. Nothing is added to the start of the program.
+
+`saveConfig` does the work on that thread:
+
+- It changes the file that was read at the start. If there was none or it is gone, the lookup is repeated, because another window may have created one. Otherwise `newConfigPath` gives the place of a new file.
+- The file is read again just before the change, under a named mutex shared by all windows. So a change of another key, made in another window or by hand, is not lost. If a window keeps the mutex for more than a second, saving goes on without it.
+- `changeConfigText` changes the text. It uses the same line reader as `parseConfig`, so both agree on what belongs to `[Viewer]`. Only the value of the last line with the key is replaced. A missing key is added after the last key of the section, a missing section at the end of the file, with the line ending that the file already uses.
+- Text after a value belongs to the value, so it is replaced too.
+- The new text goes into `glanceview.ini.tmp` and then takes the place of the old file in one step (`MoveFileExW`). If anything fails, the old file stays as it was. A symbolic link stays a link; a hard link is separated from its other names.
+- Windows refuses to replace a file that somebody has open, for example another GlanceView that is just starting. Therefore a failed save is tried again for half a second. After that the change is dropped, with a line in the debug output.
+- Read-only files, UTF-16 files and files that would exceed 64 KB are not changed.
 
 ### 3.6 HUD
 `hud_text` builds the text, `d2d_renderer` draws it through `hud_renderer` as the last step of a frame, and `app_window` decides what is known:

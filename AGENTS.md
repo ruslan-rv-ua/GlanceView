@@ -87,7 +87,7 @@ Rules:
 - Types `PascalCase`, functions and variables `camelCase`, members with a trailing underscore, files `snake_case`.
 - COM through `Microsoft::WRL::ComPtr`; other handles in small RAII types.
 - Errors: check every `HRESULT`, typed results from core, no exception leaves `WndProc` or a thread function (decision-7).
-- Geometry in physical pixels (decision-4). Decoding and file access only on the worker thread (decision-5).
+- Geometry in physical pixels (decision-4). Apart from reading the settings at the start, no decoding or file access on the UI thread: images and folders belong to the decode worker, saving settings to `ConfigSaver` (decision-5).
 - Parse and format numbers with `std::from_chars` / `std::to_chars`; do not use `<iostream>`, `<format>`, `<regex>` or `<locale>` in `src/`.
 
 ## Environment

@@ -2,7 +2,7 @@
 id: doc-1
 title: GlanceView PRD
 created_date: '2026-12-30T19:06:59Z'
-updated_date: '2026-12-31T06:15:31Z'
+updated_date: '2026-12-31T06:36:56Z'
 labels:
   - prd
   - spec
@@ -92,7 +92,7 @@ The exact formulas and test cases are in `doc-2` §4.
 - **Windowed mode** (`Fullscreen=0` or `F11`): initially 80% of the work area, centered. `F11` restores the previous window position and size.
 - When the monitor DPI changes, the window takes the rectangle suggested by Windows. When the display configuration changes, a fullscreen window is fitted to its current monitor again, and a window left off-screen is moved back.
 - **`Esc`:** immediately exits the application.
-- **`F11` / `Alt+Enter`:** toggles borderless fullscreen and windowed mode, without a system beep. `F10` does nothing (it must not open the window menu loop).
+- **`F11` / `Alt+Enter`:** toggles borderless fullscreen and windowed mode, without a system beep. From v0.2 on the choice is remembered (§3.6). `F10` does nothing (it must not open the window menu loop).
 - **Navigation (when LMB is not held):**
   - previous: wheel up, `←`, `Backspace`, `PgUp`; next: wheel down, `→`, `Space`, `PgDn`; `Home` / `End` for first / last;
   - wrap-around looping is enabled by default (configurable).
@@ -106,10 +106,14 @@ The exact formulas and test cases are in `doc-2` §4.
 - It always describes the picture on the screen, also while the next one is loading.
 - The error screen shows only the index, because the message already has the name. The empty state has no HUD.
 - A name that is too long for the window is shortened in front of its extension. A very small window has no HUD.
-- Toggleable on/off with `I`.
+- Toggleable on/off with `I`. From v0.2 on the choice is remembered (§3.6).
 
 ### 3.6 Portable Configuration (`glanceview.ini`)
-- UTF-8 file. Lookup order: next to `GlanceView.exe` → `config\glanceview.ini` next to it → `%APPDATA%\GlanceView\glanceview.ini` → built-in defaults. The first existing file is used as a whole. GlanceView never writes it.
+- UTF-8 file. Lookup order: next to `GlanceView.exe` → `config\glanceview.ini` next to it → `%APPDATA%\GlanceView\glanceview.ini` → built-in defaults. The first existing file is used as a whole.
+- From v0.2 on GlanceView writes two keys itself, at once when the key is pressed: `ShowHud` (`I`) and `Fullscreen` (`F11`, `Alt+Enter`). The next start uses them. Everything else in the file stays as it is (`decision-2`).
+- It changes the file that was read at the start. If there is none, it creates one with only the changed key: in the folder `config` next to the program if that folder exists, otherwise in `%APPDATA%\GlanceView`.
+- With several open windows the last key press wins. The other windows do not change.
+- If the file cannot be written, the choice is not remembered, and there is no message. A read-only file therefore keeps its values.
 - An invalid value falls back to the default of that key; unknown keys are ignored. Both produce a warning in the debug output (`decision-2`).
 
 Section `[Viewer]`:
@@ -140,6 +144,7 @@ Section `[Viewer]`:
 ## 4. Milestone 2 — `v0.2 Daily Driver`
 
 ### 4.1 Features
+- **Remembered choices:** the details in the corner (`I`) and fullscreen or window (`F11`) stay as they were at the next start (§3.6).
 - **Single instance (`SingleInstance=1`):** a new launch passes its path to the already open window, which shows the image and comes to the front.
 - **Delete to Recycle Bin (`Del`):** sends current file to Recycle Bin and advances to the next image; asks for confirmation where no Recycle Bin exists. After the last file the empty state is shown.
 - **Clipboard Copy:** `Ctrl+C` copies current image bitmap; `Ctrl+Shift+C` copies full file path.

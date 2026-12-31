@@ -1,4 +1,5 @@
 ---
+updated_date: '2026-12-31T06:37:13Z'
 id: decision-5
 title: Decode on one background worker with generation numbers
 date: '2026-12-30T23:03:05Z'
@@ -20,6 +21,7 @@ Decoding a large photo or reading from a slow network share can take from hundre
 - The folder is scanned on the worker **after** the first image has been delivered. Until then the list contains only the opened file. When a folder is opened, the scan has to come first.
 - Supported extensions are a static list. Installed WIC codecs are not enumerated at startup.
 - On exit the window closes immediately; the process does not wait for a running decode.
+- Saving settings (decision-2, since v0.2) does not use this worker, because a decode in progress would delay it for seconds. `ConfigSaver` starts its own thread for it, only while there is something to save. After the window has closed, the process waits for a running save for at most 2 seconds.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences
