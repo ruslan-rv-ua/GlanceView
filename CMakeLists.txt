@@ -54,8 +54,8 @@ target_compile_definitions(GlanceView PRIVATE
   GLANCEVIEW_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
   GLANCEVIEW_VERSION_MINOR=${PROJECT_VERSION_MINOR}
   GLANCEVIEW_VERSION_PATCH=${PROJECT_VERSION_PATCH})
-set_source_files_properties(src/resources/glanceview.rc PROPERTIES
-  OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/resources/app.manifest)
+set_source_files_properties(src/resources/glanceview.rc PROPERTIES OBJECT_DEPENDS
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/resources/app.manifest;${CMAKE_CURRENT_SOURCE_DIR}/src/resources/glanceview.ico")
 
 # Tests: every TEST_CASE(name) becomes its own CTest entry. They run in the folder of the fixtures.
 enable_testing()

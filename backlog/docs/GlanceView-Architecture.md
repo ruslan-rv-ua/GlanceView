@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-31T04:54:03Z'
+updated_date: '2026-12-31T05:05:37Z'
 labels:
   - architecture
   - spec
@@ -24,7 +24,10 @@ GlanceView/
 ├── .github/workflows/ci.yml    # build, tests, import and size checks
 ├── backlog/                    # PRD, Architecture, Build Guide, decisions, milestones, tasks, drafts
 ├── scripts/
+│   ├── check-executable.ps1        # imports and size of GlanceView.exe
 │   ├── make-fixtures.py            # regenerates tests/data (Python + Pillow, not needed for a build)
+│   ├── make-icon.py                # SVG → glanceview.ico (Python + Pillow + ImageMagick, not needed for a build)
+│   ├── make-package.ps1            # release zip and its SHA-256
 │   └── measure-startup.ps1         # T_window / T_image, median of 20 launches
 ├── src/
 │   ├── core/                   # glanceview_core static library (TDD via CTest)
@@ -50,7 +53,9 @@ GlanceView/
 │   └── resources/
 │       ├── app.manifest                # PerMonitorV2, longPathAware, supportedOS Windows 10/11
 │       ├── glanceview.rc               # manifest and version info, icon
-│       └── glanceview.ico              # app icon
+│       ├── glanceview.ico              # app icon, 16–256 px, made by scripts/make-icon.py
+│       ├── glanceview.svg              # its source from 40 px up
+│       └── glanceview_small.svg        # its source for 16–32 px, with fewer details
 └── tests/                      # glanceview_tests.exe (CTest, never bundled in release exe)
     ├── test_runner.h, test_main.cpp    # minimal test registry, --run <name>
     ├── temporary_file.h                # test file in the temporary folder, deleted after the test
@@ -60,6 +65,8 @@ GlanceView/
 ```
 
 The manifest contains nothing else: UTF-8 code page and common controls v6 are not needed, because only wide-character APIs are used and v6 would load another DLL. MinGW does not embed a manifest by itself, so `glanceview.rc` must include it (`1 24 "app.manifest"`).
+
+The window gets its small and large icon in the sizes for the DPI of its monitor (`WM_SETICON`), and new ones when the DPI changes. The icon of the window class is only a fallback.
 
 ## 3. Core Data Flow
 

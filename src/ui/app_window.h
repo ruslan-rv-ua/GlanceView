@@ -35,6 +35,12 @@ enum class Screen {
     NoImages,
 };
 
+struct IconDeleter {
+    using pointer = HICON;
+    void operator()(HICON icon) const { DestroyIcon(icon); }
+};
+using UniqueIcon = std::unique_ptr<HICON, IconDeleter>;
+
 class AppWindow {
 public:
     AppWindow() = default;
@@ -102,12 +108,15 @@ private:
     void toggleFullscreen();
     void fitToMonitor(HMONITOR monitor);
     void moveBackIfUnreachable();
+    void updateIcons();  // loads the icons in the sizes for the DPI of the window
 
     void restartCursorTimer();
     void hideCursor();
     void showCursor();
 
     HWND window_ = nullptr;
+    UniqueIcon largeIcon_;  // Alt+Tab and the taskbar
+    UniqueIcon smallIcon_;  // title bar
     WindowOptions options_;
     bool fullscreen_ = true;
     bool minimized_ = false;

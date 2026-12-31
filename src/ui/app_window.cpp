@@ -15,6 +15,7 @@ namespace {
 
 constexpr wchar_t kClassName[] = L"GlanceViewWindow";
 constexpr wchar_t kTitle[] = L"GlanceView";
+constexpr WORD kIconResource = 1;  // in glanceview.rc
 constexpr UINT_PTR kCursorTimer = 1;
 constexpr DWORD kFullscreenStyle = WS_POPUP;
 constexpr DWORD kWindowedStyle = WS_OVERLAPPEDWINDOW;
@@ -61,6 +62,14 @@ POINT cursorFrom(LPARAM lParam) {
     return {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
 }
 
+// The version of the program icon for one system size, such as SM_CXICON. Empty if it fails.
+UniqueIcon loadProgramIcon(int widthMetric, int heightMetric, UINT dpi) {
+    return UniqueIcon(static_cast<HICON>(LoadImageW(
+        GetModuleHandleW(nullptr), MAKEINTRESOURCEW(kIconResource), IMAGE_ICON,
+        GetSystemMetricsForDpi(widthMetric, dpi), GetSystemMetricsForDpi(heightMetric, dpi),
+        LR_DEFAULTCOLOR)));
+}
+
 // Runs on the worker thread. If posting fails, the result stays with the worker, which frees it.
 template <typename Result>
 void post(HWND window, UINT message, std::unique_ptr<Result>& result) {
@@ -91,6 +100,8 @@ HRESULT AppWindow::create(HINSTANCE instance, HWND previousForeground,
     windowClass.cbSize = sizeof(windowClass);
     windowClass.lpfnWndProc = windowProc;
     windowClass.hInstance = instance;
+    // Shared, so nobody deletes it. updateIcons() gives the window icons that fit its monitor.
+    windowClass.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(kIconResource));
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     // Owned by the window class; Windows deletes it together with the class.
     windowClass.hbrBackground = CreateSolidBrush(options.backgroundColor);
@@ -106,6 +117,7 @@ HRESULT AppWindow::create(HINSTANCE instance, HWND previousForeground,
                          nullptr, nullptr, instance, this)) {
         return HRESULT_FROM_WIN32(GetLastError());
     }
+    updateIcons();
     return S_OK;
 }
 
@@ -269,6 +281,7 @@ LRESULT AppWindow::handleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             break;
 
         case WM_DPICHANGED:
+            updateIcons();
             onDpiChanged(*reinterpret_cast<const RECT*>(lParam));
             redraw();  // the text has another size now, even if the window has not
             return 0;
@@ -682,6 +695,20 @@ void AppWindow::moveBackIfUnreachable() {
         SetWindowPos(window_, nullptr, moved.left, moved.top, moved.right - moved.left,
                      moved.bottom - moved.top, SWP_NOZORDER | SWP_NOACTIVATE);
     }
+}
+
+void AppWindow::updateIcons() {
+    const UINT dpi = GetDpiForWindow(window_);
+    UniqueIcon largeIcon = loadProgramIcon(SM_CXICON, SM_CYICON, dpi);
+    UniqueIcon smallIcon = loadProgramIcon(SM_CXSMICON, SM_CYSMICON, dpi);
+    if (!largeIcon || !smallIcon) {
+        return;  // the icon of the window class or the previous ones stay
+    }
+    SendMessageW(window_, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(largeIcon.get()));
+    SendMessageW(window_, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(smallIcon.get()));
+    // The window uses the new ones now, so the old ones may go.
+    largeIcon_ = std::move(largeIcon);
+    smallIcon_ = std::move(smallIcon);
 }
 
 void AppWindow::onMouseMove(POINT position) {

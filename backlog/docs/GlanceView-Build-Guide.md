@@ -2,7 +2,7 @@
 id: doc-3
 title: GlanceView Build Guide
 created_date: '2026-12-30T23:04:49Z'
-updated_date: '2026-12-31T04:40:55Z'
+updated_date: '2026-12-31T05:05:38Z'
 labels:
   - build guide
 ---
@@ -66,7 +66,7 @@ Converting a floating-point number to text with `std::to_chars` adds about 200 K
 `kernel32`, `user32`, `gdi32`, `ole32`, `shell32`, `shlwapi`, `advapi32`, `d2d1`, `dwrite`, `windowscodecs`, `api-ms-win-crt-*`.
 Letter case does not matter. Another Windows DLL may be added here deliberately. `libgcc`, `libstdc++`, `libwinpthread` or `msvcrt` mean a broken build.
 
-**Size:** up to 500 KB (512000 bytes). The empty window of TASK-1 takes 260 KB, most of it the static C++ runtime. With settings, decoding and Direct2D it is 370 KB.
+**Size:** up to 500 KB (512000 bytes). The empty window of TASK-1 takes 260 KB, most of it the static C++ runtime. With settings, decoding and Direct2D it is 370 KB, with the app icon 415 KB.
 
 **Import cost:** importing `d2d1.dll` and `dwrite.dll` does not delay the window measurably (TASK-3), so they are linked normally and not loaded at run time.
 

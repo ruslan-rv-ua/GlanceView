@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- The app icon from 40 px up: a photo at sunset and a round enlarged part of it. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F0503C"/>
+      <stop offset="1" stop-color="#FFA63D"/>
+    </linearGradient>
+    <clipPath id="photo"><rect x="4" y="16" width="220" height="172" rx="24"/></clipPath>
+    <clipPath id="lens"><circle cx="166" cy="158" r="70"/></clipPath>
+  </defs>
+  <g clip-path="url(#photo)">
+    <rect width="256" height="256" fill="url(#sky)"/>
+    <circle cx="64" cy="80" r="21" fill="#FFF0B8"/>
+    <path d="M0 164 Q56 112 118 146 T256 124 V256 H0Z" fill="#7D2860"/>
+  </g>
+  <circle cx="166" cy="158" r="86" fill="#3A1230"/>
+  <circle cx="166" cy="158" r="82" fill="#FFFFFF"/>
+  <g clip-path="url(#lens)">
+    <rect width="256" height="256" fill="url(#sky)"/>
+    <circle cx="162" cy="146" r="39" fill="#FFF0B8"/>
+    <path d="M82 194 Q132 148 182 178 T258 168 V256 H82Z" fill="#7D2860"/>
+  </g>
+</svg>

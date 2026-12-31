@@ -7,6 +7,9 @@
 // MinGW does not embed a manifest by itself: 24 is RT_MANIFEST.
 1 24 "app.manifest"
 
+// Explorer shows the icon with the lowest number. kIconResource in app_window.cpp must match.
+1 ICON "glanceview.ico"
+
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION GLANCEVIEW_VERSION_MAJOR, GLANCEVIEW_VERSION_MINOR, GLANCEVIEW_VERSION_PATCH, 0
 PRODUCTVERSION GLANCEVIEW_VERSION_MAJOR, GLANCEVIEW_VERSION_MINOR, GLANCEVIEW_VERSION_PATCH, 0

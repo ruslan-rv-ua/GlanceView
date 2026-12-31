@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- The app icon up to 32 px: glanceview.svg with fewer details, aligned to the 16 px grid. -->
+  <rect y="1" width="13" height="11" rx="2" fill="#F0503C"/>
+  <path d="M0 9 L5 6 L13 9 V10 A2 2 0 0 1 11 12 H2 A2 2 0 0 1 0 10Z" fill="#7D2860"/>
+  <circle cx="10" cy="10" r="6" fill="#3A1230"/>
+  <circle cx="10" cy="10" r="5.3" fill="#FFFFFF"/>
+  <circle cx="10" cy="10" r="3.7" fill="#FFA63D"/>
+  <path d="M6.6 11.4 H13.4 A3.7 3.7 0 0 1 6.6 11.4Z" fill="#7D2860"/>
+</svg>
