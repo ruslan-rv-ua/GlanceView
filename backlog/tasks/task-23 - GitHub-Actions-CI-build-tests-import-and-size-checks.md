@@ -4,6 +4,9 @@ title: 'GitHub Actions CI: build, tests, import and size checks'
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:06:24Z'
+updated_date: '2026-12-31T01:39:58Z'
+field_updated_at:
+  content: '2026-12-31T01:39:58.068Z'
 labels:
   - ci
   - build
@@ -17,7 +20,7 @@ decisions:
   - decision-3
 priority: high
 type: chore
-ordinal: 1500
+ordinal: 7500
 workflow_history:
   - at: '2026-12-30T23:06:25Z'
     status: To Do
@@ -44,3 +47,9 @@ Static linking, zero warnings and tests should be guarded from the first commits
 - [ ] #2 Each check was seen to fail once on a deliberate violation
 - [ ] #3 Branch is rebased on develop without conflicts and ready for git flow feature finish
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Moved to the end of v0.1 on 2026-12-31 by the user's decision: solo development, and the same checks run locally. Do it after TASK-6 and before the v0.1 release.
+<!-- SECTION:NOTES:END -->
