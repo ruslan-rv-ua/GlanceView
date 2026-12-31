@@ -4,6 +4,9 @@ title: Release v0.1.0 and install it with Scoop
 status: To Do
 assignee: []
 created_date: '2026-12-31T01:42:36Z'
+updated_date: '2026-12-31T04:34:16Z'
+field_updated_at:
+  content: '2026-12-31T04:34:16.357Z'
 labels:
   - scoop
   - release
@@ -13,6 +16,7 @@ dependencies:
   - TASK-5
   - TASK-6
   - TASK-23
+  - TASK-19
 documentation:
   - doc-1
   - doc-3

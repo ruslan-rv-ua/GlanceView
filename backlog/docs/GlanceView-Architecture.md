@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-31T04:12:03Z'
+updated_date: '2026-12-31T04:34:34Z'
 labels:
   - architecture
   - spec
@@ -49,8 +49,8 @@ GlanceView/
 │   │   └── hud_renderer.h / .cpp       # panel and text of the corner HUD
 │   └── resources/
 │       ├── app.manifest                # PerMonitorV2, longPathAware, supportedOS Windows 10/11
-│       ├── glanceview.rc               # manifest and version info (v0.1), icon (v0.2)
-│       └── glanceview.ico              # app icon (v0.2)
+│       ├── glanceview.rc               # manifest and version info, icon
+│       └── glanceview.ico              # app icon
 └── tests/                      # glanceview_tests.exe (CTest, never bundled in release exe)
     ├── test_runner.h, test_main.cpp    # minimal test registry, --run <name>
     ├── temporary_file.h                # test file in the temporary folder, deleted after the test

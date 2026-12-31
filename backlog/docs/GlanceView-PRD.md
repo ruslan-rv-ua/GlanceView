@@ -2,7 +2,7 @@
 id: doc-1
 title: GlanceView PRD
 created_date: '2026-12-30T19:06:59Z'
-updated_date: '2026-12-31T04:12:02Z'
+updated_date: '2026-12-31T04:34:34Z'
 labels:
   - prd
   - spec
@@ -133,6 +133,7 @@ Section `[Viewer]`:
 - The folder list is not updated while the window is open.
 
 ### 3.8 Distribution
+- The program has its own icon.
 - A portable zip with its SHA-256 on the GitHub releases page, built by CI from a `v*` tag.
 - A Scoop manifest (`MIT`) in the author's own bucket with a persisted `glanceview.ini`.
 
@@ -150,7 +151,6 @@ Section `[Viewer]`:
 - **Persistent Zoom Mode:** `Ctrl+Wheel` / `+`/`-` sticky zoom, `1` toggles 100%, `0` returns to fit.
 - **Minimal Context Menu (RMB) & Hotkey Help (`F1`):** zero chrome until invoked.
 - **Open in Explorer (`F3`) & Live Folder Watcher:** reveal current file in Explorer and refresh list on external folder changes.
-- **App Icon (`.ico`).**
 - **User documentation:** complete README (controls, settings, Total Commander setup) and CHANGELOG.
 
 ### 4.2 View states

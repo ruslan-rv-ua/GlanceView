@@ -4,13 +4,13 @@ title: App icon (.ico)
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:30:50Z'
-updated_date: '2026-12-30T23:07:10Z'
+updated_date: '2026-12-31T04:34:15Z'
 field_updated_at:
   labels: '2026-12-30T23:06:51.398Z'
-  content: '2026-12-30T23:07:10.045Z'
+  content: '2026-12-31T04:34:15.141Z'
 labels:
   - branding
-milestone: m-1
+milestone: m-0
 dependencies:
   - TASK-1
 documentation:
@@ -21,7 +21,7 @@ decisions:
   - decision-3
 priority: medium
 type: chore
-ordinal: 14500
+ordinal: 7650
 workflow_history:
   - at: '2026-12-30T19:30:51Z'
     status: To Do
@@ -47,3 +47,9 @@ Without an icon GlanceView is hard to recognize in Explorer, Total Commander and
 - [ ] #3 Branch is rebased on develop without conflicts and ready for git flow feature finish
 - [ ] #4 README.md and CHANGELOG.md updated where users are affected: user-visible changes only (no tooling, test, CI or build details)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Moved from v0.2 to v0.1 on 2026-12-31 by the user's decision: Scoop creates a Start menu shortcut (TASK-28), which should have its own icon.
+<!-- SECTION:NOTES:END -->
