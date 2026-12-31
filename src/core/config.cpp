@@ -245,7 +245,11 @@ std::vector<std::wstring> configCandidates(std::wstring_view exePath,
     std::vector<std::wstring> candidates;
     const std::size_t separator = exePath.find_last_of(L"\\/");
     if (separator != std::wstring_view::npos) {
-        candidates.push_back(std::wstring(exePath.substr(0, separator + 1)) + kFileName);
+        const std::wstring exeFolder(exePath.substr(0, separator + 1));
+        candidates.push_back(exeFolder + kFileName);
+        // Scoop persists this folder: a single persisted file is a hard link, which some editors
+        // break when they save.
+        candidates.push_back(exeFolder + L"config\\" + kFileName);
     }
     if (!appDataFolder.empty()) {
         std::wstring path(appDataFolder);

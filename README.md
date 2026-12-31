@@ -41,7 +41,13 @@ After the last image comes the first one again, unless `LoopFolder=0` is set. Wh
 - Images with a side above the limit of the graphics card (usually 16384 pixels) are shown reduced.
 
 ## Settings
-GlanceView works without any settings file. To change something, create a text file named `glanceview.ini` in UTF-8 next to `GlanceView.exe`, or in `%APPDATA%\GlanceView\`. If both exist, only the one next to the program is used. GlanceView never changes this file; new settings apply at the next start.
+GlanceView works without any settings file. To change something, create a text file named `glanceview.ini` in UTF-8 in one of these places. The first file found is used, the others are ignored:
+
+1. next to `GlanceView.exe`
+2. in a folder named `config` next to `GlanceView.exe`
+3. in `%APPDATA%\GlanceView\`
+
+GlanceView never changes this file; new settings apply at the next start.
 
 ```ini
 [Viewer]

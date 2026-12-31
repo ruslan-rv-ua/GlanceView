@@ -1,5 +1,5 @@
 ---
-updated_date: '2026-12-30T23:03:02Z'
+updated_date: '2026-12-31T04:54:03Z'
 title: Use portable INI configuration with our own UTF-8 parser (glanceview.ini)
 id: decision-2
 date: '2026-12-30T19:07:00Z'
@@ -17,8 +17,9 @@ GlanceView needs simple, human-editable settings compatible with Scoop persist, 
 Store configuration in a portable `glanceview.ini`, encoded in UTF-8 (with or without BOM), and read it with our own small parser in `glanceview_core`. The Win32 INI functions are not used.
 
 - Interface: a pure function `parse(std::string_view) -> Config + warnings`. File reading and path lookup are separate, and the candidate paths are passed in, so both are testable.
-- Lookup order, first existing file wins: `<exe folder>\glanceview.ini`, then `%APPDATA%\GlanceView\glanceview.ini`, then built-in defaults. Files are not merged. Write access to the folder is never checked.
-- An empty file (for example one created by Scoop persist) means defaults.
+- Lookup order, first existing file wins: `<exe folder>\glanceview.ini`, then `<exe folder>\config\glanceview.ini`, then `%APPDATA%\GlanceView\glanceview.ini`, then built-in defaults. Files are not merged. Write access to the folder is never checked.
+- The `config` folder was added on 2026-12-31 for Scoop, which persists it as a whole. A single persisted file is a hard link: editors that save by replacing the file break it, and the empty file that Scoop creates would hide the one in `%APPDATA%`.
+- An empty file means defaults.
 - Section and key names are case-insensitive. Unknown keys produce a warning and are ignored.
 - An invalid or out-of-range value produces a warning and falls back to the default of that key only. The key table is in doc-1 §3.6.
 - Numbers are parsed with `std::from_chars`, so the decimal separator is always a dot whatever the locale.

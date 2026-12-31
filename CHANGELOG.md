@@ -15,4 +15,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Small images keep their real size; `UpscaleSmallImages=1` enlarges them to fit.
 - Transparent images are drawn over the background color.
 - A message when a file or folder cannot be opened, and when there are no images to show.
-- Settings file `glanceview.ini`, read from the program folder or from `%APPDATA%\GlanceView`. It can start the program in a window (`Fullscreen`), change the background color (`BackgroundColor`) and set when the resting cursor hides in fullscreen (`CursorHideSec`).
+- Settings file `glanceview.ini`, read from the program folder, from its subfolder `config` or from `%APPDATA%\GlanceView`. It can start the program in a window (`Fullscreen`), change the background color (`BackgroundColor`) and set when the resting cursor hides in fullscreen (`CursorHideSec`).

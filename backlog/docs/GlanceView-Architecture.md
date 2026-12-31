@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-31T04:34:34Z'
+updated_date: '2026-12-31T04:54:03Z'
 labels:
   - architecture
   - spec
@@ -129,6 +129,7 @@ After a resize the fit view is drawn from the full-resolution bitmap; nothing is
 ### 3.5 Configuration (`decision-2`)
 `main.cpp` collects the two folders, `config` does the rest: `configCandidates` builds the paths, `loadConfig` reads the first existing file, `parseConfig` turns the text into `Config` and warnings.
 
+- The places, in this order: the folder of the program, its subfolder `config`, `%APPDATA%\GlanceView`. A missing or empty `config` folder changes nothing.
 - `%APPDATA%` is read from the environment variable, because the shell function for it would load shell32 at startup.
 - A comment is a whole line that starts with `;` or `#`. Text after a value belongs to the value.
 - When a key is repeated, only its last line counts, even if its value is invalid.

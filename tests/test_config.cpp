@@ -219,14 +219,15 @@ TEST_CASE(config_decimal_separator_is_a_dot_in_any_locale) {
     std::setlocale(LC_ALL, "C");
 }
 
-TEST_CASE(config_candidates_are_the_exe_folder_then_appdata) {
-    const std::vector<std::wstring> both =
+TEST_CASE(config_candidates_are_exe_folder_then_config_folder_then_appdata) {
+    const std::vector<std::wstring> all =
         configCandidates(L"C:\\Мої програми\\GlanceView.exe", L"C:\\Users\\a\\AppData\\Roaming");
-    CHECK(both == (std::vector<std::wstring>{
+    CHECK(all == (std::vector<std::wstring>{
                       L"C:\\Мої програми\\glanceview.ini",
+                      L"C:\\Мої програми\\config\\glanceview.ini",
                       L"C:\\Users\\a\\AppData\\Roaming\\GlanceView\\glanceview.ini"}));
     CHECK(configCandidates(L"C:\\GlanceView.exe", L"") ==
-          std::vector<std::wstring>{L"C:\\glanceview.ini"});
+          (std::vector<std::wstring>{L"C:\\glanceview.ini", L"C:\\config\\glanceview.ini"}));
     CHECK(configCandidates(L"", L"D:\\") ==
           std::vector<std::wstring>{L"D:\\GlanceView\\glanceview.ini"});
     CHECK(configCandidates(L"", L"").empty());
@@ -266,7 +267,7 @@ TEST_CASE(config_without_files_means_defaults) {
     CHECK(loadConfig({}).config == Config{});
 }
 
-// Scoop persist creates such a file.
+// The first existing file counts, whatever is in it.
 TEST_CASE(config_empty_file_hides_the_next_one) {
     const TemporaryFile first({});
     const TemporaryFile second(bytes("[Viewer]\nZoomFactor=7"));

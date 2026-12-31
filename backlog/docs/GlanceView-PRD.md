@@ -2,7 +2,7 @@
 id: doc-1
 title: GlanceView PRD
 created_date: '2026-12-30T19:06:59Z'
-updated_date: '2026-12-31T04:34:34Z'
+updated_date: '2026-12-31T04:54:02Z'
 labels:
   - prd
   - spec
@@ -109,7 +109,7 @@ The exact formulas and test cases are in `doc-2` §4.
 - Toggleable on/off with `I`.
 
 ### 3.6 Portable Configuration (`glanceview.ini`)
-- UTF-8 file. Lookup order: next to `GlanceView.exe` → `%APPDATA%\GlanceView\glanceview.ini` → built-in defaults. The first existing file is used as a whole. GlanceView never writes it.
+- UTF-8 file. Lookup order: next to `GlanceView.exe` → `config\glanceview.ini` next to it → `%APPDATA%\GlanceView\glanceview.ini` → built-in defaults. The first existing file is used as a whole. GlanceView never writes it.
 - An invalid value falls back to the default of that key; unknown keys are ignored. Both produce a warning in the debug output (`decision-2`).
 
 Section `[Viewer]`:
@@ -135,7 +135,7 @@ Section `[Viewer]`:
 ### 3.8 Distribution
 - The program has its own icon.
 - A portable zip with its SHA-256 on the GitHub releases page, built by CI from a `v*` tag.
-- A Scoop manifest (`MIT`) in the author's own bucket with a persisted `glanceview.ini`.
+- A Scoop manifest (`MIT`) in the author's own bucket with a persisted `config` folder for `glanceview.ini`.
 
 ## 4. Milestone 2 — `v0.2 Daily Driver`
 
