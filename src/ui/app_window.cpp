@@ -337,6 +337,7 @@ bool AppWindow::onKeyDown(WPARAM virtualKey, LPARAM flags) {
             break;
         case Command::ToggleFullscreen:
             toggleFullscreen();
+            saver_.save(kFullscreenKey, fullscreen_);
             break;
         case Command::PreviousImage:
         case Command::NextImage:
@@ -347,6 +348,7 @@ bool AppWindow::onKeyDown(WPARAM virtualKey, LPARAM flags) {
         case Command::ToggleHud:
             showHud_ = !showHud_;
             redraw();
+            saver_.save(kShowHudKey, showHud_);
             break;
         case Command::None:
             break;

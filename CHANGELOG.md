@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- GlanceView remembers whether the details in the corner are shown (`I`) and whether it runs in fullscreen or in a window (`F11`, `Alt+Enter`). It writes these two choices to `glanceview.ini` as soon as you press the key and leaves everything else in the file as it is. Without a settings file it creates one: in the folder `config` next to the program if that folder exists, otherwise in `%APPDATA%\GlanceView`. A read-only file is not changed.
+
 ## [0.1.0] - 2026-12-31
 
 First release.

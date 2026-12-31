@@ -26,6 +26,7 @@ target_link_options(glanceview_options INTERFACE
 add_library(glanceview_core STATIC
   src/core/command_map.cpp
   src/core/config.cpp
+  src/core/config_saver.cpp
   src/core/decode_worker.cpp
   src/core/folder_list.cpp
   src/core/hold_zoom_controller.cpp
@@ -62,6 +63,7 @@ enable_testing()
 set(testSources
   tests/test_command_map.cpp
   tests/test_config.cpp
+  tests/test_config_saver.cpp
   tests/test_decode_worker.cpp
   tests/test_folder_list.cpp
   tests/test_hold_zoom_controller.cpp

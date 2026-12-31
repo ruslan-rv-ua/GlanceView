@@ -8,6 +8,7 @@
 #include <string>
 
 #include "core/command_map.h"
+#include "core/config_saver.h"
 #include "core/decode_worker.h"
 #include "core/hold_zoom_controller.h"
 #include "core/hud_text.h"
@@ -43,7 +44,8 @@ using UniqueIcon = std::unique_ptr<HICON, IconDeleter>;
 
 class AppWindow {
 public:
-    AppWindow() = default;
+    // The saver keeps the choices made with keys for the next start. It must outlive the window.
+    explicit AppWindow(ConfigSaver& saver) : saver_(saver) {}
     ~AppWindow();
     AppWindow(const AppWindow&) = delete;
     AppWindow& operator=(const AppWindow&) = delete;
@@ -114,6 +116,7 @@ private:
     void hideCursor();
     void showCursor();
 
+    ConfigSaver& saver_;
     HWND window_ = nullptr;
     UniqueIcon largeIcon_;  // Alt+Tab and the taskbar
     UniqueIcon smallIcon_;  // title bar
