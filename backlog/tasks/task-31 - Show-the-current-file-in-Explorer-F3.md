@@ -1,39 +1,39 @@
 ---
-id: TASK-26
-title: Checkerboard behind transparent images (TransparentCheckerboard=1)
+id: TASK-31
+title: Show the current file in Explorer (F3)
 status: To Do
 assignee: []
-created_date: '2026-12-30T23:06:29Z'
+created_date: '2026-12-31T06:14:46Z'
 labels:
-  - direct2d
+  - files
 milestone: m-1
 dependencies:
-  - TASK-3
-  - TASK-7
+  - TASK-5
 documentation:
   - doc-1
   - doc-2
 decisions:
-  - decision-4
-priority: low
-type: enhancement
-ordinal: 12400
+  - decision-1
+priority: medium
+type: feature
+ordinal: 6000
 workflow_history:
-  - at: '2026-12-30T23:06:31Z'
+  - at: '2026-12-31T06:14:48Z'
     status: To Do
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-On the dark background dark parts of a transparent PNG cannot be seen. An optional checkerboard makes transparency visible. Moved from v0.1 because it is not needed for basic viewing.
+While viewing, a user wants to get to the file itself, for example to rename or move it, without looking for it by hand. Split from TASK-15 on 2026-12-31, so that the context menu (TASK-14) does not have to wait for the folder watcher.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 With TransparentCheckerboard=1 a subtle checkerboard is drawn behind images with transparency, only inside the image rectangle
-- [ ] #2 Squares keep their size on screen while zooming and scale with the monitor DPI
-- [ ] #3 Images without transparency and the default setting look as before
+- [ ] #1 F3 opens Windows Explorer with the current image selected, also for Unicode paths and network folders
+- [ ] #2 From fullscreen the Explorer window is visible in front of GlanceView
+- [ ] #3 When no image is shown, F3 does nothing; if the file no longer exists, the viewer keeps working
+- [ ] #4 F3 is ignored during a loupe hold
 <!-- AC:END -->
 
 ## Definition of Done

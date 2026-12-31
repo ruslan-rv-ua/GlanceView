@@ -1,13 +1,13 @@
 ---
-id: TASK-27
+id: DRAFT-10
 title: Full resolution for images above the GPU texture limit
-status: To Do
+status: Draft
 assignee: []
 created_date: '2026-12-30T23:06:31Z'
+updated_date: '2026-12-31T06:10:57Z'
 labels:
   - direct2d
   - performance
-milestone: m-1
 dependencies:
   - TASK-4
   - TASK-6
@@ -23,6 +23,9 @@ ordinal: 12600
 workflow_history:
   - at: '2026-12-30T23:06:33Z'
     status: To Do
+  - at: '2026-12-31T06:10:48Z'
+    from: To Do
+    status: Draft
 ---
 
 ## Description

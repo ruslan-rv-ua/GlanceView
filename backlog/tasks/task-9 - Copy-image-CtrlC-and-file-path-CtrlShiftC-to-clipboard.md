@@ -6,8 +6,8 @@ assignee: []
 created_date: '2026-12-30T19:07:31Z'
 updated_date: '2026-12-30T23:07:00Z'
 field_updated_at:
-  content: '2026-12-30T23:07:00.751Z'
   labels: '2026-12-30T23:07:00.751Z'
+  content: '2026-12-30T23:07:00.751Z'
 labels:
   - clipboard
 milestone: m-1
@@ -23,7 +23,7 @@ decisions:
   - decision-6
 priority: medium
 type: feature
-ordinal: 9000
+ordinal: 5000
 workflow_history:
   - at: '2026-12-30T19:07:32Z'
     status: To Do

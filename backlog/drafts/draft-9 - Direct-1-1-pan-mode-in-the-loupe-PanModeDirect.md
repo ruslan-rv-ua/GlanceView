@@ -1,13 +1,13 @@
 ---
-id: TASK-25
+id: DRAFT-9
 title: Direct 1:1 pan mode in the loupe (PanMode=Direct)
-status: To Do
+status: Draft
 assignee: []
 created_date: '2026-12-30T23:06:28Z'
+updated_date: '2026-12-31T06:08:35Z'
 labels:
   - zoom
   - ux
-milestone: m-1
 dependencies:
   - TASK-4
   - TASK-7
@@ -22,6 +22,9 @@ ordinal: 12200
 workflow_history:
   - at: '2026-12-30T23:06:29Z'
     status: To Do
+  - at: '2026-12-31T06:08:28Z'
+    from: To Do
+    status: Draft
 ---
 
 ## Description

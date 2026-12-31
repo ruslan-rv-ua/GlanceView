@@ -4,6 +4,9 @@ title: 'Single instance: open new files in the existing window'
 status: To Do
 assignee: []
 created_date: '2026-12-30T23:06:26Z'
+updated_date: '2026-12-31T06:15:08Z'
+field_updated_at:
+  content: '2026-12-31T06:15:08.056Z'
 labels:
   - win32
   - ux
@@ -11,6 +14,7 @@ milestone: m-1
 dependencies:
   - TASK-3
   - TASK-5
+  - TASK-30
 documentation:
   - doc-1
   - doc-2
@@ -18,7 +22,7 @@ decisions:
   - decision-3
 priority: medium
 type: feature
-ordinal: 8200
+ordinal: 3000
 workflow_history:
   - at: '2026-12-30T23:06:27Z'
     status: To Do
@@ -27,7 +31,7 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-With SingleInstance=1 a new launch should show its image in the open window instead of adding another one. Moved from v0.1: the fullscreen window covers Total Commander, so a second launch is rare at first, while the handoff has several traps (foreground rules, startup race, hung instance, different privilege levels).
+With SingleInstance=1 a new launch should show its image in the open window instead of adding another one. Moved from v0.1, where the program normally starts in fullscreen and covers Total Commander, so a second launch is rare. Since TASK-30 the program remembers windowed mode; then opening one image after another from Total Commander is common, and without this task windows pile up. The handoff has several traps (foreground rules, startup race, hung instance, different privilege levels).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

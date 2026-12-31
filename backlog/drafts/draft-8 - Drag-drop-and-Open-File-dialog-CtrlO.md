@@ -1,17 +1,16 @@
 ---
-id: TASK-12
+id: DRAFT-8
 title: Drag & drop and Open File dialog (Ctrl+O)
-status: To Do
+status: Draft
 assignee: []
 created_date: '2026-12-30T19:11:53Z'
-updated_date: '2026-12-30T23:07:03Z'
+updated_date: '2026-12-31T06:04:28Z'
 field_updated_at:
-  content: '2026-12-30T23:07:03.570Z'
   labels: '2026-12-30T23:07:03.570Z'
+  content: '2026-12-30T23:07:03.570Z'
 labels:
   - ux
   - files
-milestone: m-1
 dependencies:
   - TASK-3
   - TASK-5
@@ -27,6 +26,9 @@ ordinal: 11000
 workflow_history:
   - at: '2026-12-30T19:11:54Z'
     status: To Do
+  - at: '2026-12-31T06:04:18Z'
+    from: To Do
+    status: Draft
 ---
 
 ## Description

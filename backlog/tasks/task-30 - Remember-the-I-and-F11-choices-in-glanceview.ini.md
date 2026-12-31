@@ -4,6 +4,9 @@ title: Remember the I and F11 choices in glanceview.ini
 status: To Do
 assignee: []
 created_date: '2026-12-31T05:58:30Z'
+updated_date: '2026-12-31T06:15:06Z'
+field_updated_at:
+  content: '2026-12-31T06:15:06.226Z'
 labels:
   - config
   - ui
@@ -14,9 +17,9 @@ documentation:
   - doc-2
 decisions:
   - decision-2
-priority: medium
+priority: high
 type: feature
-ordinal: 20000
+ordinal: 1000
 workflow_history:
   - at: '2026-12-31T05:58:31Z'
     status: To Do

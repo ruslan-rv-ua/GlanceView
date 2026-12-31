@@ -2,7 +2,7 @@
 id: doc-1
 title: GlanceView PRD
 created_date: '2026-12-30T19:06:59Z'
-updated_date: '2026-12-31T04:54:02Z'
+updated_date: '2026-12-31T06:15:31Z'
 labels:
   - prd
   - spec
@@ -124,8 +124,8 @@ Section `[Viewer]`:
 | `UpscaleSmallImages` | flag | `0`, `1` | `0` | v0.1 |
 | `CursorHideSec` | number | `0` – `60` (`0` = never) | `2.5` | v0.1 |
 | `SingleInstance` | flag | `0`, `1` | `1` | v0.2 |
-| `PanMode` | word | `Proportional`, `Direct` | `Proportional` | v0.2 |
-| `TransparentCheckerboard` | flag | `0`, `1` | `0` | v0.2 |
+| `PanMode` | word | `Proportional`, `Direct` | `Proportional` | later (DRAFT-9) |
+| `TransparentCheckerboard` | flag | `0`, `1` | `0` | later (DRAFT-11) |
 
 ### 3.7 Known limitations of v0.1
 - Colors are not converted: Display P3 photos (iPhone) look slightly less saturated until ICC support in v0.3.
@@ -141,13 +141,9 @@ Section `[Viewer]`:
 
 ### 4.1 Features
 - **Single instance (`SingleInstance=1`):** a new launch passes its path to the already open window, which shows the image and comes to the front.
-- **Direct pan (`PanMode=Direct`):** optional 1:1 grab-and-drag panning in the loupe.
-- **Checkerboard (`TransparentCheckerboard=1`):** optional checkerboard behind transparent images.
-- **Full resolution for very large images** above the GPU texture limit.
 - **Delete to Recycle Bin (`Del`):** sends current file to Recycle Bin and advances to the next image; asks for confirmation where no Recycle Bin exists. After the last file the empty state is shown.
 - **Clipboard Copy:** `Ctrl+C` copies current image bitmap; `Ctrl+Shift+C` copies full file path.
 - **Adjacent Image Prefetch:** prev/next images are decoded ahead within a memory limit.
-- **Drag & Drop + `Ctrl+O`:** drop files/folders onto window, native file picker.
 - **Persistent Zoom Mode:** `Ctrl+Wheel` / `+`/`-` sticky zoom, `1` toggles 100%, `0` returns to fit.
 - **Minimal Context Menu (RMB) & Hotkey Help (`F1`):** zero chrome until invoked.
 - **Open in Explorer (`F3`) & Live Folder Watcher:** reveal current file in Explorer and refresh list on external folder changes.
@@ -163,7 +159,7 @@ Section `[Viewer]`:
 `1` in Sticky at another scale switches to 100%. Zoom keys are ignored during Hold.
 
 ### 4.3 Known limitations
-If Total Commander runs as administrator and GlanceView does not (or the other way round), Windows blocks both single-instance handoff and drag & drop between them. A new launch then opens its own window.
+If Total Commander runs as administrator and GlanceView does not (or the other way round), Windows blocks the single-instance handoff between them. A new launch then opens its own window.
 
 ## 5. Milestone 3 — `v0.3 MaxView Essentials`
 Zero-dependency native MaxView extras:
@@ -185,7 +181,7 @@ Zero-dependency native MaxView extras:
 | `I` | Toggle minimal corner HUD | v0.1 |
 | `Del` | Move current file to Recycle Bin | v0.2 |
 | `Ctrl+C` / `Ctrl+Shift+C` | Copy image / copy file path | v0.2 |
-| `Ctrl+O` | Open file dialog | v0.2 |
+| `Ctrl+O` | Open file dialog | later (DRAFT-8) |
 | `Ctrl+Wheel` / `+` `-` | Persistent zoom | v0.2 |
 | `1` / `0` | Toggle 100% / return to fit | v0.2 |
 | `RMB` / `F1` | Context menu / hotkey cheatsheet | v0.2 |
@@ -198,6 +194,10 @@ Zero-dependency native MaxView extras:
 
 ## 7. Future Ideas (`backlog/drafts/`)
 Kept as drafts to evaluate only after `v0.1`–`v0.3` prove themselves in daily use:
+- Drag & drop onto the window and the Open File dialog (`Ctrl+O`); moved out of v0.2 on 2026-12-31.
+- Direct 1:1 panning in the loupe (`PanMode=Direct`); moved out of v0.2 on 2026-12-31.
+- Full resolution for images above the GPU texture limit; moved out of v0.2 on 2026-12-31.
+- Checkerboard behind transparent images (`TransparentCheckerboard=1`); moved out of v0.2 on 2026-12-31.
 - Edge-hover auto-hide panels (FastStone MaxView style).
 - Lossless JPEG rotation and basic Crop / Resize / Save As.
 - Extended bundled decoders (animated WebP, standalone AVIF/HEIC, SVG).

@@ -1,20 +1,19 @@
 ---
 id: TASK-15
-title: Open in Explorer (F3) and live folder file watcher
+title: 'Live folder watcher: follow changes of the open folder'
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:11:56Z'
-updated_date: '2026-12-30T23:07:06Z'
+updated_date: '2026-12-31T06:15:12Z'
 field_updated_at:
-  content: '2026-12-30T23:07:06.340Z'
   labels: '2026-12-30T23:07:06.340Z'
+  content: '2026-12-31T06:15:12.701Z'
 labels:
   - files
 milestone: m-1
 dependencies:
   - TASK-5
   - TASK-8
-  - TASK-10
 documentation:
   - doc-1
   - doc-2
@@ -24,7 +23,7 @@ decisions:
   - decision-5
 priority: low
 type: enhancement
-ordinal: 14000
+ordinal: 8000
 workflow_history:
   - at: '2026-12-30T19:11:57Z'
     status: To Do
@@ -33,17 +32,15 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Allow revealing the current file in Windows Explorer (F3) and monitor the open directory via ReadDirectoryChangesW so externally added/deleted files update the navigation list smoothly.
+While the window is open, other programs add, delete and rename images in the folder, but the list stays as it was at the start. Watch the open folder with ReadDirectoryChangesW, so that the list follows the changes. F3 (Open in Explorer) is TASK-31. The prefetch cache (TASK-10) comes later and takes care of its own entries.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 F3 opens Windows Explorer with the current image selected
-- [ ] #2 Added, deleted and renamed images update the list after a short quiet period (about 300 ms), so mass changes cause one update
-- [ ] #3 The current image stays selected and on screen; if it was deleted from outside, it stays visible until navigation, which continues from its former position
-- [ ] #4 Changed and deleted files are removed from the prefetch cache
-- [ ] #5 Deleting with Del does not cause a second jump or a flicker
-- [ ] #6 If watching is not possible or its buffer overflows, the folder is scanned again and the viewer keeps working
+- [ ] #1 Added, deleted and renamed images update the list after a short quiet period (about 300 ms), so mass changes cause one update
+- [ ] #2 The current image stays selected and on screen; if it was deleted from outside, it stays visible until navigation, which continues from its former position
+- [ ] #3 Deleting with Del does not cause a second jump or a flicker
+- [ ] #4 If watching is not possible or its buffer overflows, the folder is scanned again and the viewer keeps working
 <!-- AC:END -->
 
 ## Definition of Done

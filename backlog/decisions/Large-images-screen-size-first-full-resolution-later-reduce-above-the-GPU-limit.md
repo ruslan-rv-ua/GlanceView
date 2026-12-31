@@ -1,4 +1,5 @@
 ---
+updated_date: '2026-12-31T06:10:58Z'
 id: decision-6
 title: >-
   Large images: screen-size first, full resolution later, reduce above the GPU
@@ -20,7 +21,7 @@ Direct2D cannot create a bitmap with a side longer than `GetMaximumBitmapSize()`
 - **Too large for the GPU:** if a side exceeds `GetMaximumBitmapSize()`, reduce the image proportionally with WIC (Fant) to that limit and show `↓` in the HUD.
 - **Memory:** release the CPU buffer once it is uploaded to the GPU. Operations that need pixels later (clipboard copy, lost device) decode again.
 - Memory limits, such as the one for prefetch, are set in megabytes, not in number of images.
-- v0.2: evaluate `ID2D1DeviceContext2::CreateImageSourceFromWic` to show such images at full resolution.
+- Later (DRAFT-10): evaluate `ID2D1DeviceContext2::CreateImageSourceFromWic` to show such images at full resolution.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences

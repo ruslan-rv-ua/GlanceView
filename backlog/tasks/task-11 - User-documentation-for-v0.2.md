@@ -4,10 +4,10 @@ title: User documentation for v0.2
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:33Z'
-updated_date: '2026-12-31T01:42:51Z'
+updated_date: '2026-12-31T06:15:15Z'
 field_updated_at:
   labels: '2026-12-31T01:42:46.139Z'
-  content: '2026-12-31T01:42:51.944Z'
+  content: '2026-12-31T06:15:15.903Z'
 labels:
   - docs
 milestone: m-1
@@ -15,7 +15,6 @@ dependencies:
   - TASK-7
   - TASK-8
   - TASK-9
-  - TASK-12
   - TASK-13
   - TASK-14
   - TASK-15
@@ -24,10 +23,10 @@ dependencies:
   - TASK-19
   - TASK-23
   - TASK-24
-  - TASK-25
-  - TASK-26
-  - TASK-27
   - TASK-28
+  - TASK-30
+  - TASK-31
+  - TASK-32
 documentation:
   - doc-1
   - doc-3
@@ -35,7 +34,7 @@ decisions:
   - decision-2
 priority: low
 type: chore
-ordinal: 15000
+ordinal: 11000
 workflow_history:
   - at: '2026-12-30T19:07:33Z'
     status: To Do

@@ -6,8 +6,8 @@ assignee: []
 created_date: '2026-12-30T19:11:54Z'
 updated_date: '2026-12-30T23:07:04Z'
 field_updated_at:
-  content: '2026-12-30T23:07:04.497Z'
   labels: '2026-12-30T23:07:04.497Z'
+  content: '2026-12-30T23:07:04.497Z'
 labels:
   - zoom
   - ux
@@ -22,7 +22,7 @@ decisions:
   - decision-3
 priority: medium
 type: feature
-ordinal: 12000
+ordinal: 4000
 workflow_history:
   - at: '2026-12-30T19:11:55Z'
     status: To Do
