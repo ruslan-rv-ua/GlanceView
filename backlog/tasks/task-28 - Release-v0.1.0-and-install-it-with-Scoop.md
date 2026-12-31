@@ -1,12 +1,15 @@
 ---
 id: TASK-28
 title: Release v0.1.0 and install it with Scoop
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-31T01:42:36Z'
-updated_date: '2026-12-31T04:47:58Z'
+updated_date: '2026-12-31T05:13:31Z'
 field_updated_at:
-  content: '2026-12-31T04:47:58.509Z'
+  status: '2026-12-31T05:09:06.728Z'
+  assignee: '2026-12-31T05:09:06.728Z'
+  content: '2026-12-31T05:13:31.636Z'
 labels:
   - scoop
   - release
@@ -23,12 +26,18 @@ documentation:
   - doc-3
 decisions:
   - decision-2
+modified_files:
+  - README.md
+  - CHANGELOG.md
 priority: high
 type: chore
 ordinal: 7800
 workflow_history:
   - at: '2026-12-31T01:42:38Z'
     status: To Do
+  - at: '2026-12-31T05:09:06Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -54,6 +63,19 @@ The user wants to install and update v0.1 with one Scoop command instead of copy
 - [ ] #2 The existing glanceview.ini files and other apps of the user were not touched by the tests
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Check that develop is clean, in sync and green in CI. Start release/0.1.0.
+2. On the release branch: README (installation with Scoop and as a zip, warning about the unsigned program, no more goals), CHANGELOG section 0.1.0 with the date. Release and debug builds, all tests, check-executable.
+3. git flow release finish with tag v0.1.0. Push main, develop and the tag after the user agrees.
+4. Check the draft release of CI (files, SHA-256, start of the program), add the text, publish after the user agrees.
+5. Write glanceview.json in a separate clone of the bucket, test it as a local manifest (install, command, shortcut, settings, update, reinstall, uninstall), push after the user agrees, then test from the bucket.
+6. Record the results, set the task to Done and archive it with a last commit on develop.
+
+Order: README and CHANGELOG must be final before the tag, because the tag and the zip contain them. The Scoop checks need the published release, so this task cannot be Done on the release branch as AGENTS.md asks for features. A last commit on develop that changes only backlog/ closes it.
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -66,4 +88,9 @@ How to use CI for the release (from TASK-23, details in doc-3 §6):
 6. If the run has to be repeated after the draft exists, delete the draft first; CI does not replace an existing release.
 
 Changed on 2026-12-31 by the user's decision: Scoop persists the folder config instead of the single file glanceview.ini (reason in TASK-29).
+
+Preparation on 2026-12-31, before the release:
+- Release and debug builds without warnings, 210 tests pass in both, check-executable passes: 424448 bytes, only allowed DLLs.
+- Warning of Windows for the unsigned program, tried with the exe marked as downloaded from the internet: SmartScreen shows "Windows protected your PC", unknown publisher, with "More info" > "Run anyway". README explains it. On this PC the marks of downloaded files are not kept (policy SaveZoneInformation=1), so the user does not see it here; normally Windows shows it. A file downloaded by Scoop has no mark and starts without the warning.
+- Scoop was tried before the tag, because README is part of the tag and of the zip: a local manifest with packages served on localhost, 0.1.0 and a simulated 0.1.1 with its own version number.
 <!-- SECTION:NOTES:END -->

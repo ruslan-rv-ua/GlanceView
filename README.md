@@ -1,20 +1,49 @@
 # GlanceView
 
-Ultra-fast, lightweight, open-source Windows image viewer inspired by **FastStone MaxView**.
-
-> **Status:** in development. There is no program to download yet. The current source already opens an image or a folder, shows the image fitted to the screen, moves through the images of the folder, has the press-and-hold zoom and shows the file name and other details in the corner. The highlights below describe the goals of `v0.1 MVP`.
+Fast, lightweight, open-source image viewer for Windows, inspired by **FastStone MaxView**.
 
 ## Highlights
-- **Instant startup (target: window on screen within 50 ms):** native C++20 + Win32 + Direct2D + WIC, zero splash screen, zero managed runtime.
-- **Press-and-hold zoom (Loupe):** hold `LMB` to immediately zoom 3× (and never below 100% of real pixels) at the cursor, move the mouse to look around the whole photo; release to snap back to fit-to-screen.
-- **Distraction-free fullscreen:** opens borderless fullscreen, `Esc` exits immediately, `F11` toggles windowed mode.
-- **Portable & Scoop-ready:** single standalone `.exe` + portable `glanceview.ini`.
+- **Quick start:** no splash screen and no background process. On the developer's PC (Core i5-14500, Windows 11) the window appears in about 40 ms and a 12-megapixel JPEG in about 110 ms.
+- **Press-and-hold zoom:** hold the left mouse button to enlarge the photo at the cursor at once, move the mouse to look around, release to see the whole photo again.
+- **Nothing in the way:** opens in fullscreen without panels or toolbars, `Esc` closes it at once, `F11` switches to a window.
+- **Portable:** one `.exe` of less than 500 KB that needs no other libraries and an optional settings file.
+
+## Installation
+GlanceView needs 64-bit Windows. It is developed and tested on Windows 11. It is meant to run on Windows 10 too, but nobody has tried that yet.
+
+### With Scoop
+[Scoop](https://scoop.sh) installs programs from the command line and updates them.
+
+```powershell
+scoop bucket add ruslan-rv-ua https://github.com/ruslan-rv-ua/scoop-bucket
+scoop install ruslan-rv-ua/glanceview
+```
+
+This adds the command `glanceview` and a shortcut in the Start menu. Later, `scoop update` followed by `scoop update glanceview` installs a new version. Close GlanceView before that.
+
+Put your settings into `glanceview.ini` in the `config` folder of the program; `scoop prefix glanceview` shows where the program is. Scoop keeps this folder when it updates the program, and also when you uninstall it, unless you add `--purge`.
+
+### As a portable zip
+1. Download `GlanceView-<version>-x64.zip` from the [releases page](https://github.com/ruslan-rv-ua/GlanceView/releases/latest).
+2. Unpack it into any folder and start `GlanceView.exe` with an image or a folder (see [Usage](#usage)).
+
+To update, replace the files with those of the new version. To remove the program, delete the folder.
+
+**Windows will probably warn you.** GlanceView is not signed with a paid certificate, so Windows does not know its publisher. At the first start of the downloaded program SmartScreen shows "Windows protected your PC" and names an unknown publisher. The warning concerns the missing signature and the small number of downloads; it does not mean that something harmful was found. If the zip comes from the releases page above and you trust it, choose **More info**, then **Run anyway**. This applies to this one file; leave SmartScreen itself on. Smart App Control in Windows 11, if it is on, can block unsigned programs without offering this choice.
+
+To check that the download is complete and unchanged, compare its SHA-256 with the `.sha256` file on the releases page:
+
+```powershell
+Get-FileHash .\GlanceView-0.1.0-x64.zip
+```
 
 ## Usage
 ```powershell
 GlanceView.exe "C:\Photos\sunset.jpg"
 GlanceView.exe "C:\Photos"
 ```
+
+With Scoop the command is `glanceview`. In Explorer you can drop an image or a folder onto `GlanceView.exe`, or choose the program under **Open with**. Started without a file, it only shows that there are no images.
 
 A folder opens with its first image. An opened file is shown together with the other images of its folder, in the order of Explorer sorted by name.
 
@@ -35,7 +64,7 @@ After the last image comes the first one again, unless `LoopFolder=0` is set. Wh
 
 **The corner** at the top left shows the file name, the position in the folder and the original size of the image, for example `3 / 24  ·  4000×3000`, and while you zoom also the magnification: `100%` means real pixels. `↓` after the size means that the image is too large for the graphics card and is shown reduced. `ShowHud=0` hides the corner at the start; `I` brings it back.
 
-- **Formats:** JPEG, PNG, BMP, GIF (first frame), TIFF (first page) and ICO. WebP, HEIC, AVIF and JPEG XL work when the Windows codec for them is installed.
+- **Formats:** JPEG, PNG, BMP, GIF (first frame), TIFF (first page) and ICO. WebP and AVIF work when the Windows codec for them is installed. HEIC and JPEG XL should work the same way, but have not been tested.
 - Photos are turned upright by their EXIF orientation. Transparent parts show the background color.
 - Small images keep their real size unless `UpscaleSmallImages=1` is set.
 - Images with a side above the limit of the graphics card (usually 16384 pixels) are shown reduced.
@@ -44,7 +73,7 @@ After the last image comes the first one again, unless `LoopFolder=0` is set. Wh
 GlanceView works without any settings file. To change something, create a text file named `glanceview.ini` in UTF-8 in one of these places. The first file found is used, the others are ignored:
 
 1. next to `GlanceView.exe`
-2. in a folder named `config` next to `GlanceView.exe`
+2. in a folder named `config` next to `GlanceView.exe` (the right place with Scoop)
 3. in `%APPDATA%\GlanceView\`
 
 GlanceView never changes this file; new settings apply at the next start.
