@@ -4,9 +4,9 @@ title: Release v0.1.0 and install it with Scoop
 status: To Do
 assignee: []
 created_date: '2026-12-31T01:42:36Z'
-updated_date: '2026-12-31T04:34:16Z'
+updated_date: '2026-12-31T04:41:03Z'
 field_updated_at:
-  content: '2026-12-31T04:34:16.357Z'
+  content: '2026-12-31T04:41:03.126Z'
 labels:
   - scoop
   - release
@@ -52,3 +52,15 @@ The user wants to install and update v0.1 with one Scoop command instead of copy
 - [ ] #1 Install, update, uninstall and persist were tried on a real Scoop installation
 - [ ] #2 The existing glanceview.ini files and other apps of the user were not touched by the tests
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+How to use CI for the release (from TASK-23, details in doc-3 §6):
+1. `project(GlanceView VERSION ...)` in CMakeLists.txt must match the tag (it is 0.1.0 now), otherwise the run fails.
+2. After `git flow release finish 0.1.0 --tagname v0.1.0`, push main, develop and the tag with the user's consent. The tag starts CI, which needs 2-3 minutes.
+3. CI creates a DRAFT release "GlanceView 0.1.0" with GlanceView-0.1.0-x64.zip and GlanceView-0.1.0-x64.zip.sha256. A draft is visible only to people with write access; its files have no public address, so Scoop cannot install them yet.
+4. Check the draft, put the section of CHANGELOG.md into its text, then publish it with the user's consent: `gh release edit v0.1.0 --draft=false`.
+5. Scoop: the address is https://github.com/ruslan-rv-ua/GlanceView/releases/download/v0.1.0/GlanceView-0.1.0-x64.zip. The files lie at the root of the zip, so no extract_dir is needed. Take the hash from the .sha256 file of the release, not from a zip made locally: that one has another hash. For autoupdate: "url": ".../v$version/GlanceView-$version-x64.zip", "hash": {"url": "$url.sha256"}.
+6. If the run has to be repeated after the draft exists, delete the draft first; CI does not replace an existing release.
+<!-- SECTION:NOTES:END -->

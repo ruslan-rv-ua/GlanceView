@@ -2,7 +2,7 @@
 id: doc-3
 title: GlanceView Build Guide
 created_date: '2026-12-30T23:04:49Z'
-updated_date: '2026-12-31T01:27:06Z'
+updated_date: '2026-12-31T04:40:55Z'
 labels:
   - build guide
 ---
@@ -60,11 +60,13 @@ Converting a floating-point number to text with `std::to_chars` adds about 200 K
 `.rc` files are ASCII only, or start with `#pragma code_page(65001)`.
 
 ## 4. Checks on the finished executable
+`scripts/check-executable.ps1` checks the imports and the size of the Release build; CI runs the same script. It prints what it found and exits with code 1 if something is wrong. The list and the limit stand in the script too: change both places together.
+
 **Imports:** `objdump -p GlanceView.exe` may list only DLLs that are part of Windows:
 `kernel32`, `user32`, `gdi32`, `ole32`, `shell32`, `shlwapi`, `advapi32`, `d2d1`, `dwrite`, `windowscodecs`, `api-ms-win-crt-*`.
-Another Windows DLL may be added here deliberately. `libgcc`, `libstdc++`, `libwinpthread` or `msvcrt` mean a broken build.
+Letter case does not matter. Another Windows DLL may be added here deliberately. `libgcc`, `libstdc++`, `libwinpthread` or `msvcrt` mean a broken build.
 
-**Size:** up to 500 KB; CI fails above the limit. The empty window of TASK-1 takes 260 KB, most of it the static C++ runtime. With settings, decoding and Direct2D it is 370 KB.
+**Size:** up to 500 KB (512000 bytes). The empty window of TASK-1 takes 260 KB, most of it the static C++ runtime. With settings, decoding and Direct2D it is 370 KB.
 
 **Import cost:** importing `d2d1.dll` and `dwrite.dll` does not delay the window measurably (TASK-3), so they are linked normally and not loaded at run time.
 
@@ -85,3 +87,26 @@ scripts/measure-startup.ps1 -Image C:\photos\12mp.jpg
 ```
 
 With `-Cold` it makes a single launch; run it so as the first launch after a reboot. Other busy programs change the results by 10 ms and more, so compare two versions by measuring them alternately (`-Exe`). Record the results, the machine and the date in the notes of the task that measured them.
+
+## 6. CI on GitHub
+`.github/workflows/ci.yml` runs for every push and pull request to `develop` and `main`. It installs the MSYS2 UCRT64 toolchain, prints the versions of GCC, CMake and Ninja, builds Release with warnings as errors, runs the tests and checks the executable (§4). A run takes about two minutes, most of it the toolchain. A newer push cancels the run of the older one. Nobody has to wait for it in daily work; GitHub sends an e-mail when a run fails.
+
+The same checks without GitHub, from PowerShell in the repository root:
+
+```powershell
+cmake --preset release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+cmake --build --preset release --clean-first
+ctest --preset release --output-on-failure --no-tests=error
+scripts/check-executable.ps1
+```
+
+`--clean-first` matters: files that are already built do not show their warnings again. The setting stays in `build/release` until it is configured with `OFF`.
+
+**Rules for the workflow:** the token may only read the repository, except in the job that creates the draft release. Actions are pinned to a commit hash, with the version in a comment; to update one, replace both. Downloaded MSYS2 packages are cached, build results are not.
+
+### Release tags
+A tag `v<version>` runs the same checks and then `scripts/make-package.ps1`, which packs `GlanceView-<version>-x64.zip` (`GlanceView.exe`, `LICENSE` and `README.md` without a folder) and `GlanceView-<version>-x64.zip.sha256`. The tag must match the version in `CMakeLists.txt`; a suffix such as `v0.1.0-rc.1` is allowed and marks a pre-release. Any other tag fails.
+
+CI attaches both files to a **draft** release. Only people who can write to the repository see a draft; it becomes public when it is published by hand on GitHub. If a release for the tag already exists, the job fails instead of changing it.
+
+`scripts/make-package.ps1` without parameters makes the zip locally in `dist/`. Its SHA-256 differs from that of CI, because a zip contains file times: a Scoop manifest must use the hash of the published file.
