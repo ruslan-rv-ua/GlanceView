@@ -2,7 +2,7 @@
 id: doc-3
 title: GlanceView Build Guide
 created_date: '2026-12-30T23:04:49Z'
-updated_date: '2026-12-31T05:05:38Z'
+updated_date: '2026-12-31T05:19:47Z'
 labels:
   - build guide
 ---
@@ -110,3 +110,8 @@ A tag `v<version>` runs the same checks and then `scripts/make-package.ps1`, whi
 CI attaches both files to a **draft** release. Only people who can write to the repository see a draft; it becomes public when it is published by hand on GitHub. If a release for the tag already exists, the job fails instead of changing it.
 
 `scripts/make-package.ps1` without parameters makes the zip locally in `dist/`. Its SHA-256 differs from that of CI, because a zip contains file times: a Scoop manifest must use the hash of the published file.
+
+### Scoop
+The manifest is `bucket/glanceview.json` in https://github.com/ruslan-rv-ua/scoop-bucket. After a release is published, start **Actions > Excavator > Run workflow** there, or wait for its daily run: it reads the newest published release and writes the new version and hash into the manifest. Drafts and pre-releases are not seen. Other changes to the manifest are made by hand in the bucket.
+
+README and CHANGELOG are part of the tag, and README also of the zip. So try changes in installation or settings before the tag: `scripts/make-package.ps1`, a copy of the manifest whose `url` points to the zip on a local web server, then `scoop install -u <path to the copy>`. To try an update, change version, URL and hash in the copy and run `scoop update glanceview`.
