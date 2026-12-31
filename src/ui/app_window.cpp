@@ -1,8 +1,11 @@
 #include "ui/app_window.h"
 
 #include <cstdint>
+#include <utility>
+#include <variant>
 
 #include "core/command_map.h"
+#include "core/viewport.h"
 #include "core/window_geometry.h"
 
 namespace glanceview {
@@ -18,8 +21,11 @@ constexpr DWORD kWindowedStyle = WS_OVERLAPPEDWINDOW;
 constexpr UINT WM_APP_DECODED = WM_APP + 1;       // DecodedImage
 constexpr UINT WM_APP_FOLDER_READY = WM_APP + 2;  // ScannedFolder
 
-// The texture limit of Direct3D 11. TASK-3 replaces it with the real limit of the GPU.
-constexpr std::uint32_t kSideLimit = 16384;
+// The texture limit of Direct3D 11 hardware, used until Direct2D reports the real one.
+constexpr std::uint32_t kExpectedSideLimit = 16384;
+
+// An image that breaks the graphics device every time must not be loaded forever.
+constexpr int kMaxLostDevices = 3;
 
 MONITORINFO monitorInfo(HMONITOR monitor) {
     MONITORINFO info{};
@@ -103,6 +109,13 @@ void AppWindow::show() {
 }
 
 void AppWindow::open(const std::wstring& target) {
+    target_ = target;
+    list_ = listOpenedFile(target);
+    if (target.empty()) {
+        showNoImages();
+        return;
+    }
+    screen_ = Screen::Loading;
     if (!worker_) {
         worker_ = std::make_unique<DecodeWorker>(WorkerCallbacks{
             [window = window_](std::unique_ptr<DecodedImage>& image) {
@@ -112,11 +125,22 @@ void AppWindow::open(const std::wstring& target) {
                 post(window, WM_APP_FOLDER_READY, folder);
             }});
     }
-    RECT client{};
-    GetClientRect(window_, &client);
-    const ImageSize size{static_cast<std::uint32_t>(client.right),
-                         static_cast<std::uint32_t>(client.bottom)};
-    worker_->open(target, {.fitInto = size, .sideLimit = kSideLimit});
+    worker_->open(target, decodeOptions());
+}
+
+HRESULT AppWindow::initializeRenderer() {
+    const HRESULT result = renderer_.initialize(window_, options_.backgroundColor);
+    if (FAILED(result)) {
+        return result;
+    }
+    // The worker started with the expected limit, because it must not wait for Direct2D.
+    if (worker_ && renderer_.maxImageSide() < kExpectedSideLimit) {
+        worker_->open(target_, decodeOptions());
+    }
+    if (screen_ != Screen::Loading) {
+        redraw();
+    }
+    return S_OK;
 }
 
 LRESULT CALLBACK AppWindow::windowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
@@ -188,10 +212,26 @@ LRESULT AppWindow::handleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
                 fitToMonitor(MonitorFromWindow(window_, MONITOR_DEFAULTTONEAREST));
             }
             minimized_ = wParam == SIZE_MINIMIZED;
+            onResized();
             return 0;
+
+        case WM_ERASEBKGND:
+            // Direct2D draws the whole area; filling it before that would flicker.
+            if (renderer_.isReady()) {
+                return 1;
+            }
+            break;
+
+        case WM_PAINT:
+            if (renderer_.isReady()) {
+                paint();
+                return 0;
+            }
+            break;
 
         case WM_DPICHANGED:
             onDpiChanged(*reinterpret_cast<const RECT*>(lParam));
+            redraw();  // the text has another size now, even if the window has not
             return 0;
 
         case WM_DISPLAYCHANGE:
@@ -209,7 +249,7 @@ LRESULT AppWindow::handleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         case WM_DESTROY:
             // The handle may soon belong to another window, so nothing may be posted to it.
             worker_.reset();
-            PostQuitMessage(0);
+            PostQuitMessage(exitCode_);
             return 0;
 
         case WM_NCDESTROY: {
@@ -305,14 +345,150 @@ void AppWindow::onDecoded(std::unique_ptr<DecodedImage> image) {
     if (!worker_ || !worker_->isCurrent(*image)) {
         return;
     }
-    // TASK-3 draws the image here.
+    if (!renderer_.isReady()) {
+        return;  // a message box reports that Direct2D does not work, and it dispatches messages
+    }
+    const auto* data = std::get_if<ImageData>(&image->result);
+    const bool isFirst = image->stage == DecodeStage::ScreenSize;
+    if (!data) {
+        // Without the full resolution the first version stays on the screen.
+        if (isFirst) {
+            showCannotOpen(currentPath());
+        }
+        return;
+    }
+    const HRESULT uploaded = renderer_.setImage(*data);
+    if (FAILED(uploaded) && !isFirst && !D2dRenderer::isDeviceLost(uploaded)) {
+        return;
+    }
+    screen_ = Screen::Image;
+    originalSize_ = data->originalSize;
+    imageComplete_ = image->complete;
+    image.reset();  // the pixels are on the GPU now
+    if (FAILED(uploaded)) {
+        onRendererError(uploaded);
+        return;
+    }
+    redraw();
 }
 
 void AppWindow::onFolderReady(std::unique_ptr<ScannedFolder> folder) {
     if (!worker_ || !worker_->isCurrent(*folder)) {
         return;
     }
-    // TASK-3 keeps the list here.
+    if (auto* list = std::get_if<FolderList>(&folder->result)) {
+        list_ = std::move(*list);
+        if (list_.empty()) {
+            showNoImages();
+        }
+    } else if (screen_ == Screen::Loading) {
+        // No image follows when an opened folder cannot be read. The folder of an opened file is
+        // read after its image, and then the image stays.
+        showCannotOpen(target_);
+    }
+}
+
+void AppWindow::onResized() {
+    if (minimized_ || !renderer_.isReady()) {
+        return;
+    }
+    const HRESULT resized = renderer_.resize(clientSize());
+    if (FAILED(resized)) {
+        onRendererError(resized);
+        return;
+    }
+    redraw();
+}
+
+ImageSize AppWindow::clientSize() const {
+    RECT client{};
+    GetClientRect(window_, &client);
+    return {static_cast<std::uint32_t>(client.right), static_cast<std::uint32_t>(client.bottom)};
+}
+
+DecodeOptions AppWindow::decodeOptions() const {
+    return {.fitInto = clientSize(),
+            .sideLimit = renderer_.isReady() ? renderer_.maxImageSide() : kExpectedSideLimit};
+}
+
+std::wstring AppWindow::currentPath() const {
+    // A drive that does not exist gives no list entry.
+    return list_.empty() ? target_ : list_.currentPath();
+}
+
+void AppWindow::requestCurrentImage() {
+    screen_ = Screen::Loading;
+    worker_->show(currentPath(), decodeOptions());
+}
+
+void AppWindow::showCannotOpen(const std::wstring& path) {
+    screen_ = Screen::CannotOpen;
+    message_ = L"Cannot open: " + displayName(path);
+    renderer_.clearImage();
+    redraw();
+}
+
+void AppWindow::showNoImages() {
+    screen_ = Screen::NoImages;
+    message_ = L"No images — Esc to exit";
+    renderer_.clearImage();
+    redraw();
+}
+
+// Draws at once instead of waiting until the message queue is empty.
+void AppWindow::redraw() {
+    if (window_ && renderer_.isReady()) {
+        InvalidateRect(window_, nullptr, FALSE);
+        UpdateWindow(window_);
+    }
+}
+
+void AppWindow::paint() {
+    ValidateRect(window_, nullptr);
+    const ImageSize client = clientSize();
+    if (client.width == 0 || client.height == 0) {
+        return;
+    }
+    const HRESULT result = draw(client);
+    if (FAILED(result)) {
+        onRendererError(result);
+        return;
+    }
+    visibleScreen_ = screen_;
+    if (screen_ != Screen::Loading && (screen_ != Screen::Image || imageComplete_)) {
+        lostDevices_ = 0;
+    }
+}
+
+HRESULT AppWindow::draw(ImageSize client) {
+    switch (screen_) {
+        case Screen::Image:
+            return renderer_.drawImage(
+                fitView(originalSize_, client, options_.upscaleSmallImages));
+        case Screen::CannotOpen:
+        case Screen::NoImages:
+            return renderer_.drawMessage(message_);
+        case Screen::Loading:
+            break;
+    }
+    return renderer_.drawBackground();
+}
+
+void AppWindow::onRendererError(HRESULT error) {
+    if (D2dRenderer::isDeviceLost(error)) {
+        if (++lostDevices_ <= kMaxLostDevices && SUCCEEDED(renderer_.recreate())) {
+            if (screen_ == Screen::Image) {
+                requestCurrentImage();  // its pixels were only on the lost device
+            }
+            InvalidateRect(window_, nullptr, FALSE);
+            return;
+        }
+    } else if (screen_ == Screen::Image) {
+        showCannotOpen(currentPath());  // for example, not enough memory on the GPU
+        return;
+    }
+    exitCode_ = EXIT_FAILURE;
+    DestroyWindow(window_);
 }
 
 void AppWindow::moveBackIfUnreachable() {

@@ -2,7 +2,7 @@
 id: doc-3
 title: GlanceView Build Guide
 created_date: '2026-12-30T23:04:49Z'
-updated_date: '2026-12-30T23:20:59Z'
+updated_date: '2026-12-31T01:27:06Z'
 labels:
   - build guide
 ---
@@ -64,9 +64,24 @@ Converting a floating-point number to text with `std::to_chars` adds about 200 K
 `kernel32`, `user32`, `gdi32`, `ole32`, `shell32`, `shlwapi`, `advapi32`, `d2d1`, `dwrite`, `windowscodecs`, `api-ms-win-crt-*`.
 Another Windows DLL may be added here deliberately. `libgcc`, `libstdc++`, `libwinpthread` or `msvcrt` mean a broken build.
 
-**Size:** up to 500 KB; CI fails above the limit. The empty window of TASK-1 takes 260 KB, most of it the static C++ runtime.
+**Size:** up to 500 KB; CI fails above the limit. The empty window of TASK-1 takes 260 KB, most of it the static C++ runtime. With settings, decoding and Direct2D it is 370 KB.
+
+**Import cost:** importing `d2d1.dll` and `dwrite.dll` does not delay the window measurably (TASK-3), so they are linked normally and not loaded at run time.
 
 **DPI:** `--trace-startup` reports the DPI awareness of the running process; it must be PerMonitorV2.
 
 ## 5. Measuring startup
-`GlanceView.exe --trace-startup <file>` writes `key=value` lines and exits after the first frame: `T_window_us` (doc-1 §2, in whole microseconds) and `dpi_awareness`. `T_image` is added together with image display. `scripts/measure-startup.ps1` makes one launch that is not counted, then launches the Release build 20 times and prints the median in milliseconds. With `-Cold` it makes a single launch; run it so as the first launch after a reboot. Record the results, the machine and the date in the notes of the task that measured them.
+`GlanceView.exe --trace-startup <file> [<image>]` writes `key=value` lines and exits:
+
+- `T_window_us` and, with an image, `T_image_us`: the metrics of doc-1 §2 in whole microseconds. `T_image` ends when Direct2D has handed over the first frame with the image (`EndDraw` has returned);
+- `dpi_awareness`.
+
+Without an image the program exits as soon as the window is shown. If the image cannot be shown, it writes nothing and exits with code 1.
+
+`scripts/measure-startup.ps1` makes one launch that is not counted, then launches the Release build 20 times and prints median, minimum and maximum in milliseconds. `T_image` needs an image, normally a 12 MP JPEG on a local SSD:
+
+```powershell
+scripts/measure-startup.ps1 -Image C:\photos\12mp.jpg
+```
+
+With `-Cold` it makes a single launch; run it so as the first launch after a reboot. Other busy programs change the results by 10 ms and more, so compare two versions by measuring them alternately (`-Exe`). Record the results, the machine and the date in the notes of the task that measured them.

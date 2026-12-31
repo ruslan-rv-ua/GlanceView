@@ -189,6 +189,21 @@ TEST_CASE(folder_list_before_the_scan_has_only_the_opened_file) {
     CHECK(listOpenedFile(L"").empty());
 }
 
+TEST_CASE(folder_display_name_is_the_last_part_of_the_path) {
+    CHECK(displayName(L"C:\\Фото\\літо 1.jpg") == L"літо 1.jpg");
+    CHECK(displayName(L"C:/photos/a.jpg") == L"a.jpg");
+    CHECK(displayName(L"a.jpg") == L"a.jpg");
+}
+
+TEST_CASE(folder_display_name_of_a_folder) {
+    CHECK(displayName(L"C:\\Фото") == L"Фото");
+    CHECK(displayName(L"C:\\Фото\\") == L"Фото");
+}
+
+TEST_CASE(folder_display_name_of_a_drive_root_is_the_path) {
+    CHECK(displayName(L"C:\\") == L"C:\\");
+}
+
 // Launch edge cases of doc-1 §3.1.
 
 TEST_CASE(launch_without_path_gives_empty_list) {

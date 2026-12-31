@@ -52,6 +52,12 @@ def main():
 
     save_jpeg(quarters(), "фото.jpg")
 
+    # Black with a white band on the right and at the bottom. The side is not a multiple of 2, 4 or 8,
+    # so a picture reduced by the JPEG codec covers a little more than the image.
+    odd = Image.new("RGB", (153, 153), WHITE)
+    odd.paste((0, 0, 0), (0, 0, 135, 135))
+    save_jpeg(odd, "odd_size.jpg")
+
     # The header is intact, but the picture data never starts.
     whole = (DATA / "orientation_1.jpg").read_bytes()
     (DATA / "corrupt.jpg").write_bytes(whole[: whole.index(b"\xff\xc4")])

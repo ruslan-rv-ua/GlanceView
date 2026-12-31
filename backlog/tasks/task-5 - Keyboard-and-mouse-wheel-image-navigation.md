@@ -4,10 +4,10 @@ title: Keyboard and mouse wheel image navigation
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:28Z'
-updated_date: '2026-12-30T23:06:57Z'
+updated_date: '2026-12-31T01:29:30Z'
 field_updated_at:
-  content: '2026-12-30T23:06:57.022Z'
   labels: '2026-12-30T23:06:57.022Z'
+  content: '2026-12-31T01:29:30.803Z'
 labels:
   - navigation
 milestone: m-0
@@ -41,6 +41,7 @@ Flipping through a folder must be fast and predictable with a mouse, a touchpad 
 - [ ] #3 Shortcuts are mapped from virtual key codes in command_map, covered by CTest, and work in the Ukrainian layout
 - [ ] #4 Holding an arrow key moves through the list without freezing: only the last requested image is decoded, and Esc responds at once
 - [ ] #5 Looping works when LoopFolder=1 and stops at the ends when it is 0
+- [ ] #6 On the error screen (damaged, missing or unreadable file) navigation to the other images of the folder and Esc keep working (moved from TASK-3)
 <!-- AC:END -->
 
 ## Definition of Done

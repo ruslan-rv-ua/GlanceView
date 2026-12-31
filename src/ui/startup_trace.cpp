@@ -1,6 +1,5 @@
 #include "ui/startup_trace.h"
 
-#include <charconv>
 #include <memory>
 
 namespace glanceview {
@@ -41,15 +40,11 @@ LONGLONG microsecondsSinceProcessStart() {
     return static_cast<LONGLONG>(toTicks(now) - toTicks(created)) / 10;
 }
 
-HRESULT writeStartupTrace(const std::wstring& path, HWND window, LONGLONG windowMicroseconds) {
-    char number[32];
-    const auto [end, error] = std::to_chars(number, number + sizeof(number), windowMicroseconds);
-    if (error != std::errc()) {
-        return E_FAIL;
+HRESULT writeStartupTrace(const std::wstring& path, HWND window, const StartupTimes& times) {
+    std::string text = "T_window_us=" + std::to_string(times.window);
+    if (times.image) {
+        text += "\nT_image_us=" + std::to_string(*times.image);
     }
-
-    std::string text = "T_window_us=";
-    text.append(number, end);
     text += "\ndpi_awareness=";
     text += dpiAwarenessName(window);
     text += "\n";

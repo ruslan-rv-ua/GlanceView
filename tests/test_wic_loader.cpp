@@ -129,6 +129,18 @@ TEST_CASE(wic_target_size_is_at_least_one_pixel) {
     CHECK((targetSize({1, 100000}, {.fitInto = {1920, 1080}}) == ImageSize{1, 1080}));
 }
 
+// The full resolution later takes the place of the reduced picture, and nothing may move then.
+// 153 pixels reduced to 17: the band starts exactly between the pixels 14 and 15.
+TEST_CASE(wic_reduced_picture_keeps_the_exact_proportions) {
+    Wic wic;
+    const ImageData image = wic.load(L"odd_size.jpg", {.fitInto = {17, 17}});
+    CHECK((image.size == ImageSize{17, 17}));
+    CHECK(pixelIs(image, 14, 5, 0xFF000000, 48));
+    CHECK(pixelIs(image, 15, 5, 0xFFFFFFFF, 48));
+    CHECK(pixelIs(image, 5, 14, 0xFF000000, 48));
+    CHECK(pixelIs(image, 5, 15, 0xFFFFFFFF, 48));
+}
+
 TEST_CASE(wic_orientations_at_full_size) {
     checkOrientations({}, {96, 64});
 }

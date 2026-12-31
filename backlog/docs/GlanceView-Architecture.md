@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-31T01:04:04Z'
+updated_date: '2026-12-31T01:27:05Z'
 labels:
   - architecture
   - spec
@@ -66,9 +66,11 @@ The manifest contains nothing else: UTF-8 code page and common controls v6 are n
 1. `wWinMain` remembers the foreground window (for monitor choice), parses arguments and loads `Config`.
 2. Create and show the window, filled with `BackgroundColor`. **`T_window` ends here.**
 3. Start the decode worker with the target. Its first result is the opened file at screen size.
-4. Initialize Direct2D and DirectWrite on the UI thread.
+4. Initialize Direct2D on the UI thread. DirectWrite is initialized with the first text.
 5. Show the first frame. **`T_image` ends here.**
 6. Then: folder scan, full-resolution decode. The scan goes first, because navigation does nothing without the list, while the loupe already works with the screen-size version.
+
+The worker does not wait for Direct2D, so its first request assumes the texture limit of Direct3D 11 (16384). If the GPU allows less, `app_window` repeats the request with the real limit. Later requests always use the real one.
 
 When a folder is opened, its scan runs before step 5. Whether the target is a file or a folder is decided on the worker, because that needs the disk.
 
@@ -95,9 +97,16 @@ On exit nobody waits for a running decode. Destroying the `DecodeWorker` only te
 
 ### 3.3 Image lifecycle (`decision-6`)
 1. Decode to the fit size of the current window, apply EXIF orientation, premultiply → `ImageData`.
-2. Upload to `ID2D1Bitmap`, release the CPU buffer, draw.
+2. Upload to `ID2D1Bitmap`, release the CPU buffer, draw. The graphics driver may keep a second copy of its own.
 3. Decode the full resolution, or the largest size the GPU accepts (`reduced = true`, HUD shows `↓`), upload, replace the first bitmap. This step is left out when the first result already has that size (`complete = true`). If it fails, the error result names the stage, so the first image can stay on screen.
 4. The geometry always uses the **original image size after orientation**, so replacing the bitmap does not move anything on screen.
+
+Two rules keep the picture in place when the bitmap is replaced:
+
+- `targetSize` (decoder) and `fitView` (place on screen) share one rounding rule, `fitInto`. The screen-size version therefore has exactly the size of its place and is copied pixel by pixel.
+- The JPEG codec reduces by 2, 4 or 8 and rounds the size up, so its picture covers slightly more than the image. The decoder accepts such a picture only if this moves the far edge by at most 0.25 pixels on screen; otherwise it takes the next larger one.
+
+`d2d_renderer` chooses the interpolation by the scale of the bitmap it draws, not of the original: `HIGH_QUALITY_CUBIC` when the bitmap is reduced, `LINEAR` at 1:1 and above.
 
 After a resize the fit view is drawn from the full-resolution bitmap; nothing is decoded again.
 
@@ -126,6 +135,7 @@ All values are in **physical pixels**; the render target DPI is fixed at 96 (`de
 ### 4.1 Formulas
 ```text
 fit    = min(W / imageW, H / imageH);  if UpscaleSmallImages=0: fit = min(fit, 1.0)
+         // the fit view is then rounded: size to the nearest pixel (at least 1), x0 and y0 down
 s      = max(fit * ZoomFactor, 1.0)                       // scale at the start of a hold
 s'     = clamp(s * 1.25^n, 1.5*fit, max(10*fit, 1.0))     // after n wheel steps while holding
 ```
@@ -139,6 +149,8 @@ off = S <= W ? (S - W) / 2                                // centered, no pan
              : clamp(f * S - c, 0, S - W)
 ```
 The enlarged image is drawn from `-off` to `-off + S`.
+
+In the fit view `w`, `x0` and their vertical counterparts are whole pixels. An image shown at 100% would be blurred if it started between two pixels.
 
 Properties:
 - The image point under the cursor stays there, unless clamping to the image bounds prevents it.
@@ -167,6 +179,8 @@ Window 1920×1080, `ZoomFactor=3`, `UpscaleSmallImages=0`.
 ## 5. Error Handling & Resilience (`decision-7`)
 - **Decode failure:** `decodeImage` returns a typed error; the renderer shows `Cannot open: <filename>` on the background; navigation and `Esc` keep working. Out of memory is handled the same way.
 - **No images:** the renderer shows `No images — Esc to exit`.
-- **Direct2D device lost (`D2DERR_RECREATE_TARGET`):** drop device resources, recreate them and decode the current image again, because the CPU buffer is no longer kept.
+- **Folder that cannot be read:** when a folder was opened, no image follows, so the window shows `Cannot open: <folder name>` at once. When a file was opened, its image stays on screen.
+- **Full resolution fails** (decoding or upload): the screen-size version stays.
+- **Direct2D device lost (`D2DERR_RECREATE_TARGET`):** drop device resources, recreate them and decode the current image again, because the CPU buffer is no longer kept. After more than three losses in a row, or if the resources cannot be recreated, a message box is shown and the program exits with a non-zero code.
 - **Resize / DPI / display change (`WM_SIZE`, `WM_DPICHANGED`, `WM_DISPLAYCHANGE`):** resize the render target and recompute the geometry; the render target DPI stays 96, only text sizes follow the monitor DPI.
 - No exception leaves the window procedure or the worker thread function. In the worker it becomes a typed error result (`std::bad_alloc` → out of memory), and the thread goes on with the next request.

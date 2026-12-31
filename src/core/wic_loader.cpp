@@ -1,6 +1,7 @@
 #include "core/wic_loader.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstring>
 #include <limits>
@@ -9,6 +10,7 @@
 #include <utility>
 
 #include "core/orientation.h"
+#include "core/viewport.h"
 
 // Part of wincodec.h in the Windows SDK, but missing in the MinGW headers.
 MIDL_INTERFACE("3B16811B-6A43-4ec9-B713-3D5A0C13B940")
@@ -127,6 +129,16 @@ bool isIndexed(const GUID& format) {
            format == GUID_WICPixelFormat4bppIndexed || format == GUID_WICPixelFormat8bppIndexed;
 }
 
+// The JPEG codec divides both sides by a whole number and rounds up, so its picture covers a little
+// more than the image. Returns how far that moves the far edge, in pixels of the target.
+double edgeShift(std::uint32_t full, std::uint32_t scaled, std::uint32_t target) {
+    const double divisor = std::round(static_cast<double>(full) / scaled);
+    return std::abs(divisor * scaled - full) / full * target;
+}
+
+// More would be visible as a jump when the full resolution replaces the reduced picture.
+constexpr double kMaxEdgeShift = 0.25;
+
 // Lets the codec itself decode a smaller picture, not smaller than the target. This is much faster
 // for JPEG. Returns null when the codec cannot do it; the caller then uses the full frame, which
 // also reports the error of a damaged file.
@@ -137,7 +149,7 @@ ComPtr<IWICBitmapSource> decodeScaled(IWICImagingFactory* factory, IWICBitmapFra
         return nullptr;
     }
 
-    // The closest size may be below the requested one, so ask for more until it is enough.
+    // The closest size may be below the requested one or not exact enough, so ask for more.
     ImageSize scaled;
     for (std::uint64_t factor = 1;; factor *= 2) {
         const std::uint64_t width = target.width * factor;
@@ -150,7 +162,9 @@ ComPtr<IWICBitmapSource> decodeScaled(IWICImagingFactory* factory, IWICBitmapFra
         if (FAILED(transform->GetClosestSize(&closestWidth, &closestHeight))) {
             return nullptr;
         }
-        if (closestWidth >= target.width && closestHeight >= target.height) {
+        if (closestWidth >= target.width && closestHeight >= target.height &&
+            edgeShift(full.width, closestWidth, target.width) <= kMaxEdgeShift &&
+            edgeShift(full.height, closestHeight, target.height) <= kMaxEdgeShift) {
             scaled = {closestWidth, closestHeight};
             break;
         }
@@ -393,18 +407,7 @@ ImageSize targetSize(ImageSize original, const DecodeOptions& options) {
         box.width = std::min(box.width, options.sideLimit);
         box.height = std::min(box.height, options.sideLimit);
     }
-
-    const auto scaleSide = [](std::uint32_t side, std::uint32_t numerator,
-                              std::uint32_t denominator) {
-        const std::uint64_t rounded =
-            (std::uint64_t{side} * numerator + denominator / 2) / denominator;
-        return static_cast<std::uint32_t>(std::max<std::uint64_t>(rounded, 1));
-    };
-    // The side that needs the stronger reduction decides.
-    if (std::uint64_t{box.width} * original.height <= std::uint64_t{box.height} * original.width) {
-        return {box.width, scaleSide(original.height, box.width, original.width)};
-    }
-    return {scaleSide(original.width, box.height, original.height), box.height};
+    return fitInto(original, box);
 }
 
 ErrorKind classifyError(HRESULT code) {

@@ -30,6 +30,7 @@ add_library(glanceview_core STATIC
   src/core/folder_list.cpp
   src/core/launch_args.cpp
   src/core/orientation.cpp
+  src/core/viewport.cpp
   src/core/wic_loader.cpp
   src/core/window_geometry.cpp)
 target_include_directories(glanceview_core PUBLIC src)
@@ -38,10 +39,11 @@ target_link_libraries(glanceview_core PUBLIC glanceview_options windowscodecs ol
 # The program.
 add_executable(GlanceView
   src/ui/app_window.cpp
+  src/ui/d2d_renderer.cpp
   src/ui/main.cpp
   src/ui/startup_trace.cpp
   src/resources/glanceview.rc)
-target_link_libraries(GlanceView PRIVATE glanceview_core)
+target_link_libraries(GlanceView PRIVATE glanceview_core d2d1 dwrite)
 target_link_options(GlanceView PRIVATE -municode -mwindows)
 target_include_directories(GlanceView PRIVATE src/resources)
 target_compile_definitions(GlanceView PRIVATE
@@ -60,6 +62,7 @@ set(testSources
   tests/test_folder_list.cpp
   tests/test_launch_args.cpp
   tests/test_orientation.cpp
+  tests/test_viewport.cpp
   tests/test_wic_loader.cpp
   tests/test_window_geometry.cpp)
 add_executable(glanceview_tests tests/test_main.cpp ${testSources})

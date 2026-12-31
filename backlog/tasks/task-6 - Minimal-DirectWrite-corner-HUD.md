@@ -4,10 +4,10 @@ title: Minimal DirectWrite corner HUD
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:07:28Z'
-updated_date: '2026-12-30T23:06:57Z'
+updated_date: '2026-12-31T01:31:36Z'
 field_updated_at:
-  content: '2026-12-30T23:06:57.956Z'
   labels: '2026-12-30T23:06:57.956Z'
+  content: '2026-12-31T01:31:36.474Z'
 labels:
   - hud
 milestone: m-0
@@ -41,6 +41,7 @@ Render a subtle semi-transparent HUD overlay in the corner using DirectWrite sho
 - [ ] #3 The mark ↓ is shown next to the resolution when the image was reduced to the GPU limit
 - [ ] #4 Toggles visibility with the I key in any keyboard layout; ShowHud sets the initial state
 - [ ] #5 Legible on both bright and dark images, with text size following the monitor DPI
+- [ ] #6 One cold start with an image (first launch after a reboot, scripts/measure-startup.ps1 -Cold -Image <12 MP JPEG>) is recorded in the task notes; it has no threshold (moved from TASK-3)
 <!-- AC:END -->
 
 ## Definition of Done

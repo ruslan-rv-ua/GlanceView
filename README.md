@@ -2,13 +2,26 @@
 
 Ultra-fast, lightweight, open-source Windows image viewer inspired by **FastStone MaxView**.
 
-> **Status:** planning. There is no program to download yet; the features below describe the goals of `v0.1 MVP`.
+> **Status:** in development. There is no program to download yet. The current source already opens an image or a folder and shows the image fitted to the screen; the press-and-hold zoom and moving to the next image are still missing. The highlights below describe the goals of `v0.1 MVP`.
 
 ## Highlights
 - **Instant startup (target: window on screen within 50 ms):** native C++20 + Win32 + Direct2D + WIC, zero splash screen, zero managed runtime.
 - **Press-and-hold zoom (Loupe):** hold `LMB` to immediately zoom 3× (and never below 100% of real pixels) at the cursor, move the mouse to look around the whole photo; release to snap back to fit-to-screen.
 - **Distraction-free fullscreen:** opens borderless fullscreen, `Esc` exits immediately, `F11` toggles windowed mode.
 - **Portable & Scoop-ready:** single standalone `.exe` + portable `glanceview.ini`.
+
+## Usage
+```powershell
+GlanceView.exe "C:\Photos\sunset.jpg"
+GlanceView.exe "C:\Photos"
+```
+
+A folder opens with its first image. `F11` or `Alt+Enter` switches between fullscreen and a window, `Esc` closes the program.
+
+- **Formats:** JPEG, PNG, BMP, GIF (first frame), TIFF (first page) and ICO. WebP, HEIC, AVIF and JPEG XL work when the Windows codec for them is installed.
+- Photos are turned upright by their EXIF orientation. Transparent parts show the background color.
+- Small images keep their real size unless `UpscaleSmallImages=1` is set.
+- Images with a side above the limit of the graphics card (usually 16384 pixels) are shown reduced.
 
 ## Settings
 GlanceView works without any settings file. To change something, create a text file named `glanceview.ini` in UTF-8 next to `GlanceView.exe`, or in `%APPDATA%\GlanceView\`. If both exist, only the one next to the program is used. GlanceView never changes this file; new settings apply at the next start.

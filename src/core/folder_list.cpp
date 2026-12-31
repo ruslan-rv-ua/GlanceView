@@ -202,6 +202,12 @@ FolderList listOpenedFile(const std::wstring& path) {
     return FolderList(std::move(parts.folder), {}, parts.name);
 }
 
+std::wstring displayName(const std::wstring& path) {
+    const std::wstring full = fullPath(path);
+    const std::wstring name = split(full).name;
+    return name.empty() ? full : name;
+}
+
 bool isFolder(const std::wstring& path) {
     const DWORD attributes = GetFileAttributesW(path.c_str());
     return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;

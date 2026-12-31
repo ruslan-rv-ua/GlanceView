@@ -47,6 +47,10 @@ bool hasListedExtension(std::wstring_view name);
 // Only the opened file: the list to use until the folder has been scanned. Does not access the disk.
 FolderList listOpenedFile(const std::wstring& path);
 
+// The name of a file or a folder for a message; the whole path of a drive root.
+// Does not access the disk.
+std::wstring displayName(const std::wstring& path);
+
 // The functions below access the disk and may block: call them on the worker thread only.
 
 // False for files and for paths that cannot be read.

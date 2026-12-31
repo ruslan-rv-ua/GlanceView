@@ -10,6 +10,8 @@
 
 namespace {
 
+constexpr wchar_t kRendererError[] = L"GlanceView cannot draw with Direct2D on this computer.";
+
 // Empty when the path is not known.
 std::wstring executablePath() {
     std::wstring path(MAX_PATH, L'\0');
@@ -42,6 +44,16 @@ glanceview::Config loadUserConfig() {
     return loaded.config;
 }
 
+void showError(const wchar_t* text) {
+    MessageBoxW(nullptr, text, L"GlanceView", MB_OK | MB_ICONERROR);
+}
+
+int finishTrace(const std::wstring& path, const glanceview::AppWindow& window,
+                const glanceview::StartupTimes& times) {
+    return SUCCEEDED(glanceview::writeStartupTrace(path, window.handle(), times)) ? EXIT_SUCCESS
+                                                                                  : EXIT_FAILURE;
+}
+
 int run(HINSTANCE instance) {
     using namespace glanceview;
 
@@ -54,34 +66,45 @@ int run(HINSTANCE instance) {
     const Config config = loadUserConfig();
     const WindowOptions options{.fullscreen = config.fullscreen,
                                 .backgroundColor = config.backgroundColor,
+                                .upscaleSmallImages = config.upscaleSmallImages,
                                 .cursorHideMilliseconds = cursorHideMilliseconds(config)};
 
     AppWindow window;
     const HRESULT created = window.create(instance, previousForeground, options);
     if (FAILED(created)) {
-        MessageBoxW(nullptr, L"GlanceView could not create its window.", L"GlanceView",
-                    MB_OK | MB_ICONERROR);
+        showError(L"GlanceView could not create its window.");
         return EXIT_FAILURE;
     }
     window.show();
 
-    if (!arguments.traceFile.empty()) {
-        const LONGLONG windowMicroseconds = microsecondsSinceProcessStart();
-        const HRESULT written =
-            writeStartupTrace(arguments.traceFile, window.handle(), windowMicroseconds);
-        return SUCCEEDED(written) ? EXIT_SUCCESS : EXIT_FAILURE;
+    const bool isTracing = !arguments.traceFile.empty();
+    StartupTimes times{.window = isTracing ? microsecondsSinceProcessStart() : 0};
+    if (isTracing && arguments.target.empty()) {
+        return finishTrace(arguments.traceFile, window, times);
     }
 
-    if (!arguments.target.empty()) {
-        window.open(arguments.target);
+    window.open(arguments.target);  // first: the worker decodes while Direct2D starts
+    if (FAILED(window.initializeRenderer())) {
+        showError(kRendererError);
+        return EXIT_FAILURE;
     }
 
     MSG message{};
     while (GetMessageW(&message, nullptr, 0, 0) > 0) {
         TranslateMessage(&message);
         DispatchMessageW(&message);
+        if (isTracing && window.visibleScreen() != Screen::Loading) {
+            times.image = microsecondsSinceProcessStart();
+            return window.visibleScreen() == Screen::Image
+                       ? finishTrace(arguments.traceFile, window, times)
+                       : EXIT_FAILURE;
+        }
     }
-    return static_cast<int>(message.wParam);
+    const int exitCode = static_cast<int>(message.wParam);
+    if (exitCode != EXIT_SUCCESS) {
+        showError(kRendererError);  // the window closes itself only when it cannot draw any more
+    }
+    return exitCode;
 }
 
 }  // namespace
@@ -91,8 +114,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     try {
         exitCode = run(instance);
     } catch (...) {
-        MessageBoxW(nullptr, L"GlanceView has to close because of an unexpected error.",
-                    L"GlanceView", MB_OK | MB_ICONERROR);
+        showError(L"GlanceView has to close because of an unexpected error.");
     }
     // The worker may still be decoding. A normal exit first frees data of the thread library that a
     // running thread needs, and the process sometimes aborts. It can also hang on a lock that the
