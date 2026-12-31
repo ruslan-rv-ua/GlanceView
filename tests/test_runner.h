@@ -11,6 +11,7 @@ struct Registration {
 };
 
 void reportFailure(const char* file, int line, const char* expression);
+void reportSkip(const char* reason);
 
 }  // namespace test
 
@@ -25,4 +26,11 @@ void reportFailure(const char* file, int line, const char* expression);
         if (!(expression)) {                                       \
             test::reportFailure(__FILE__, __LINE__, #expression);  \
         }                                                          \
+    } while (false)
+
+// Ends a test that cannot run on this computer. CTest then reports it as skipped, not as passed.
+#define SKIP(reason)              \
+    do {                          \
+        test::reportSkip(reason); \
+        return;                   \
     } while (false)

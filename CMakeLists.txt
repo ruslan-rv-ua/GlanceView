@@ -84,6 +84,6 @@ foreach(source IN LISTS testSources)
     add_test(NAME ${testName} COMMAND glanceview_tests --run ${testName}
       WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/tests/data)
     # A deadlock between threads must fail the test, not stop the run.
-    set_tests_properties(${testName} PROPERTIES TIMEOUT 120)
+    set_tests_properties(${testName} PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
   endforeach()
 endforeach()

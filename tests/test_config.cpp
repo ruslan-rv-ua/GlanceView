@@ -638,8 +638,7 @@ TEST_CASE(config_save_follows_a_symbolic_link) {
     writeText(file, "[Viewer]\nShowHud=1\n");
     if (!CreateSymbolicLinkW(link.c_str(), file.c_str(),
                              SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE)) {
-        std::printf("skipped: this account may not create symbolic links\n");
-        return;
+        SKIP("this account may not create symbolic links");
     }
     CHECK(saveConfig(installation.places(link), kHideHud));
     CHECK(readText(file) == "[Viewer]\nShowHud=0\n");

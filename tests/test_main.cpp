@@ -19,10 +19,15 @@ std::vector<TestEntry>& entries() {
     return list;
 }
 
+// Keep in step with SKIP_RETURN_CODE in CMakeLists.txt.
+constexpr int kSkippedExitCode = 77;
+
 int failures = 0;
+bool isSkipped = false;  // the test that ran last
 
 bool runTest(const TestEntry& entry) {
     const int before = failures;
+    isSkipped = false;
     try {
         entry.function();
     } catch (const std::exception& error) {
@@ -33,7 +38,7 @@ bool runTest(const TestEntry& entry) {
         ++failures;
     }
     const bool passed = failures == before;
-    std::printf("%s %s\n", passed ? "PASS" : "FAIL", entry.name);
+    std::printf("%s %s\n", !passed ? "FAIL" : isSkipped ? "SKIP" : "PASS", entry.name);
     return passed;
 }
 
@@ -50,6 +55,11 @@ void reportFailure(const char* file, int line, const char* expression) {
     ++failures;
 }
 
+void reportSkip(const char* reason) {
+    std::printf("skipped: %s\n", reason);
+    isSkipped = true;
+}
+
 }  // namespace test
 
 // glanceview_tests              runs every test
@@ -58,7 +68,8 @@ static int run(int argc, char** argv) {
     if (argc == 3 && std::string_view(argv[1]) == "--run") {
         for (const TestEntry& entry : entries()) {
             if (std::string_view(argv[2]) == entry.name) {
-                return runTest(entry) ? 0 : 1;
+                const bool passed = runTest(entry);
+                return !passed ? 1 : isSkipped ? kSkippedExitCode : 0;
             }
         }
         std::printf("no test named %s\n", argv[2]);
