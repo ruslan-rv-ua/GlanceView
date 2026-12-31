@@ -781,10 +781,15 @@ public:
         changed_.notify_one();
     }
 
-    // Waits until the last request has been answered completely.
-    bool waitForAnswer(const DecodeWorker& worker, bool withFolder) {
+    // Waits until the last request has been answered completely. A folder that cannot be read has
+    // no first image, so its error is the whole answer.
+    bool waitForAnswer(const DecodeWorker& worker, bool withFolder, bool lastIsFolder) {
         std::unique_lock lock(mutex_);
         return changed_.wait_for(lock, kLongestWait, [&] {
+            if (lastIsFolder && folder_ && worker.isCurrent(*folder_) &&
+                std::holds_alternative<DecodeError>(folder_->result)) {
+                return true;
+            }
             return image_ && image_->complete && worker.isCurrent(*image_) &&
                    (!withFolder || (folder_ && worker.isCurrent(*folder_)));
         });
@@ -858,6 +863,7 @@ TEST_CASE(worker_survives_a_storm_of_requests) {
             [] { return std::make_unique<QuickBackend>(); });
 
         bool hasOpened = false;
+        bool lastIsFolder = false;
         for (unsigned int requests = 1 + random() % 50; requests > 0; --requests) {
             const unsigned int kind = random() % 8;
             if (kind == 0) {
@@ -868,13 +874,14 @@ TEST_CASE(worker_survives_a_storm_of_requests) {
                 worker->show(L"C:\\f\\2.jpg", kOptions);
             }
             hasOpened = hasOpened || kind <= 2;
+            lastIsFolder = kind == 0;
             for (unsigned int pauses = random() % 64; pauses > 0; --pauses) {
                 std::this_thread::yield();
             }
         }
         // Every other worker is destroyed in the middle of its work.
         if (i % 2 == 0) {
-            answered = observer->waitForAnswer(*worker, hasOpened);
+            answered = observer->waitForAnswer(*worker, hasOpened, lastIsFolder);
         }
         worker.reset();
         observer->noteDestroyed();
