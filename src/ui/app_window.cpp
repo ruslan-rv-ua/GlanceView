@@ -1,5 +1,7 @@
 #include "ui/app_window.h"
 
+#include <cstdint>
+
 #include "core/command_map.h"
 #include "core/window_geometry.h"
 
@@ -11,6 +13,13 @@ constexpr wchar_t kTitle[] = L"GlanceView";
 constexpr UINT_PTR kCursorTimer = 1;
 constexpr DWORD kFullscreenStyle = WS_POPUP;
 constexpr DWORD kWindowedStyle = WS_OVERLAPPEDWINDOW;
+
+// Results of the worker thread. lParam is a pointer to the result, and the window owns it.
+constexpr UINT WM_APP_DECODED = WM_APP + 1;       // DecodedImage
+constexpr UINT WM_APP_FOLDER_READY = WM_APP + 2;  // ScannedFolder
+
+// The texture limit of Direct3D 11. TASK-3 replaces it with the real limit of the GPU.
+constexpr std::uint32_t kSideLimit = 16384;
 
 MONITORINFO monitorInfo(HMONITOR monitor) {
     MONITORINFO info{};
@@ -39,7 +48,23 @@ bool isKeyDown(int virtualKey) {
     return (GetKeyState(virtualKey) & 0x8000) != 0;
 }
 
+// Runs on the worker thread. If posting fails, the result stays with the worker, which frees it.
+template <typename Result>
+void post(HWND window, UINT message, std::unique_ptr<Result>& result) {
+    if (PostMessageW(window, message, 0, reinterpret_cast<LPARAM>(result.get()))) {
+        static_cast<void>(result.release());
+    }
+}
+
 }  // namespace
+
+AppWindow::~AppWindow() {
+    if (window_) {
+        // The program stops because of an error, and a message box may still dispatch messages.
+        SetWindowLongPtrW(window_, GWLP_USERDATA, 0);
+        DestroyWindow(window_);
+    }
+}
 
 HRESULT AppWindow::create(HINSTANCE instance, HWND previousForeground,
                           const WindowOptions& options) {
@@ -75,6 +100,23 @@ void AppWindow::show() {
     UpdateWindow(window_);
     GdiFlush();
     restartCursorTimer();
+}
+
+void AppWindow::open(const std::wstring& target) {
+    if (!worker_) {
+        worker_ = std::make_unique<DecodeWorker>(WorkerCallbacks{
+            [window = window_](std::unique_ptr<DecodedImage>& image) {
+                post(window, WM_APP_DECODED, image);
+            },
+            [window = window_](std::unique_ptr<ScannedFolder>& folder) {
+                post(window, WM_APP_FOLDER_READY, folder);
+            }});
+    }
+    RECT client{};
+    GetClientRect(window_, &client);
+    const ImageSize size{static_cast<std::uint32_t>(client.right),
+                         static_cast<std::uint32_t>(client.bottom)};
+    worker_->open(target, {.fitInto = size, .sideLimit = kSideLimit});
 }
 
 LRESULT CALLBACK AppWindow::windowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
@@ -156,7 +198,17 @@ LRESULT AppWindow::handleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             onDisplayChanged();
             return 0;
 
+        case WM_APP_DECODED:
+            onDecoded(std::unique_ptr<DecodedImage>(reinterpret_cast<DecodedImage*>(lParam)));
+            return 0;
+
+        case WM_APP_FOLDER_READY:
+            onFolderReady(std::unique_ptr<ScannedFolder>(reinterpret_cast<ScannedFolder*>(lParam)));
+            return 0;
+
         case WM_DESTROY:
+            // The handle may soon belong to another window, so nothing may be posted to it.
+            worker_.reset();
             PostQuitMessage(0);
             return 0;
 
@@ -247,6 +299,20 @@ void AppWindow::onDisplayChanged() {
     } else {
         moveBackIfUnreachable();
     }
+}
+
+void AppWindow::onDecoded(std::unique_ptr<DecodedImage> image) {
+    if (!worker_ || !worker_->isCurrent(*image)) {
+        return;
+    }
+    // TASK-3 draws the image here.
+}
+
+void AppWindow::onFolderReady(std::unique_ptr<ScannedFolder> folder) {
+    if (!worker_ || !worker_->isCurrent(*folder)) {
+        return;
+    }
+    // TASK-3 keeps the list here.
 }
 
 void AppWindow::moveBackIfUnreachable() {

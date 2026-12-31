@@ -25,6 +25,7 @@ target_link_options(glanceview_options INTERFACE
 # Pure logic, no windows and no Direct2D (decision-3).
 add_library(glanceview_core STATIC
   src/core/command_map.cpp
+  src/core/decode_worker.cpp
   src/core/folder_list.cpp
   src/core/launch_args.cpp
   src/core/orientation.cpp
@@ -53,6 +54,7 @@ set_source_files_properties(src/resources/glanceview.rc PROPERTIES
 enable_testing()
 set(testSources
   tests/test_command_map.cpp
+  tests/test_decode_worker.cpp
   tests/test_folder_list.cpp
   tests/test_launch_args.cpp
   tests/test_orientation.cpp
@@ -67,5 +69,7 @@ foreach(source IN LISTS testSources)
     string(REGEX REPLACE "^TEST_CASE\\(([A-Za-z0-9_]+)\\).*" "\\1" testName "${line}")
     add_test(NAME ${testName} COMMAND glanceview_tests --run ${testName}
       WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/tests/data)
+    # A deadlock between threads must fail the test, not stop the run.
+    set_tests_properties(${testName} PROPERTIES TIMEOUT 120)
   endforeach()
 endforeach()

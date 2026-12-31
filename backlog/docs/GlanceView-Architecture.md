@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-30T23:42:02Z'
+updated_date: '2026-12-31T00:47:30Z'
 labels:
   - architecture
   - spec
@@ -64,12 +64,12 @@ The manifest contains nothing else: UTF-8 code page and common controls v6 are n
 ### 3.1 Startup order
 1. `wWinMain` remembers the foreground window (for monitor choice), parses arguments and loads `Config`.
 2. Create and show the window, filled with `BackgroundColor`. **`T_window` ends here.**
-3. Start the decode worker with the opened file at screen size.
+3. Start the decode worker with the target. Its first result is the opened file at screen size.
 4. Initialize Direct2D and DirectWrite on the UI thread.
 5. Show the first frame. **`T_image` ends here.**
-6. Then: full-resolution decode, folder scan.
+6. Then: folder scan, full-resolution decode. The scan goes first, because navigation does nothing without the list, while the loupe already works with the screen-size version.
 
-When a folder is opened, its scan runs before step 5, on the worker.
+When a folder is opened, its scan runs before step 5. Whether the target is a file or a folder is decided on the worker, because that needs the disk.
 
 `folder_list` offers one function for each stage: `listOpenedFile` gives the list with only the opened file and does not touch the disk, so the UI thread may use it; `isFolder` and `listTarget` access the disk and run on the worker. `listTarget` keeps the opened file in the list even when it is hidden, missing or has an unlisted extension. If the scan fails, it returns the same typed error as the decoder, and the one-entry list stays in use.
 
@@ -79,12 +79,23 @@ When a folder is opened, its scan runs before step 5, on the worker.
 | UI | messages, state machine, Direct2D, upload to the GPU | decoding, folder scan, waiting for the worker |
 | Worker (one) | WIC decoding, folder scan; own COM initialization and WIC factory | access to the window except `PostMessage` |
 
-Every request has a generation number that grows with each navigation. A new request replaces the waiting one. The UI drops results of an older generation. Results arrive as `WM_APP_DECODED` and `WM_APP_FOLDER_READY`; if `PostMessage` fails, the worker frees the result itself. On exit the process does not wait for a running decode.
+`DecodeWorker` takes two kinds of requests and never makes the caller wait:
+
+- `open(target)` replaces everything requested before: the image and the folder scan.
+- `show(path)` replaces only the image. It is meant for navigation, so a folder scan stays valid.
+
+A running decode or scan cannot be interrupted. The worker looks for newer requests after each of them, so a request waits for one such call at most.
+
+Every request has a generation number that grows. An image is current until the next request, a folder list until the next `open`. Outdated results are dropped in two places. The worker checks the generation and calls the callback in one step under its lock. The UI checks `isCurrent` for results that were already in the message queue.
+
+`decode_worker` knows no window handles and hands its results to callbacks. `app_window` posts them as `WM_APP_DECODED` and `WM_APP_FOLDER_READY`. The message carries a pointer that the window owns; if `PostMessage` fails, the worker frees the result itself.
+
+On exit nobody waits for a running decode. Destroying the `DecodeWorker` only tells its detached thread to stop, and no callback runs after that. The process ends with `TerminateProcess`: at a normal exit the thread library frees data that a running thread still needs, which sometimes aborts the process, and the exit code of a DLL can hang on a lock of the stopped thread.
 
 ### 3.3 Image lifecycle (`decision-6`)
 1. Decode to the fit size of the current window, apply EXIF orientation, premultiply → `ImageData`.
 2. Upload to `ID2D1Bitmap`, release the CPU buffer, draw.
-3. Decode the full resolution, or the largest size the GPU accepts (`reduced = true`, HUD shows `↓`), upload, replace the first bitmap.
+3. Decode the full resolution, or the largest size the GPU accepts (`reduced = true`, HUD shows `↓`), upload, replace the first bitmap. This step is left out when the first result already has that size (`complete = true`). If it fails, the error result names the stage, so the first image can stay on screen.
 4. The geometry always uses the **original image size after orientation**, so replacing the bitmap does not move anything on screen.
 
 After a resize the fit view is drawn from the full-resolution bitmap; nothing is decoded again.
@@ -147,4 +158,4 @@ Window 1920×1080, `ZoomFactor=3`, `UpscaleSmallImages=0`.
 - **No images:** the renderer shows `No images — Esc to exit`.
 - **Direct2D device lost (`D2DERR_RECREATE_TARGET`):** drop device resources, recreate them and decode the current image again, because the CPU buffer is no longer kept.
 - **Resize / DPI / display change (`WM_SIZE`, `WM_DPICHANGED`, `WM_DISPLAYCHANGE`):** resize the render target and recompute the geometry; the render target DPI stays 96, only text sizes follow the monitor DPI.
-- No exception leaves the window procedure or the worker thread function.
+- No exception leaves the window procedure or the worker thread function. In the worker it becomes a typed error result (`std::bad_alloc` → out of memory), and the thread goes on with the next request.

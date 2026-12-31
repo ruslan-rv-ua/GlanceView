@@ -1,3 +1,5 @@
+#include <windows.h>
+
 #include <cstdio>
 #include <exception>
 #include <string_view>
@@ -52,7 +54,7 @@ void reportFailure(const char* file, int line, const char* expression) {
 
 // glanceview_tests              runs every test
 // glanceview_tests --run <name> runs one test; an unknown name is a failure
-int main(int argc, char** argv) {
+static int run(int argc, char** argv) {
     if (argc == 3 && std::string_view(argv[1]) == "--run") {
         for (const TestEntry& entry : entries()) {
             if (std::string_view(argv[2]) == entry.name) {
@@ -68,4 +70,12 @@ int main(int argc, char** argv) {
         allPassed = runTest(entry) && allPassed;
     }
     return allPassed ? 0 : 1;
+}
+
+int main(int argc, char** argv) {
+    const int exitCode = run(argc, argv);
+    // Ends like the program itself (see main.cpp), because a test may leave a thread running.
+    std::fflush(stdout);
+    TerminateProcess(GetCurrentProcess(), static_cast<UINT>(exitCode));
+    return exitCode;
 }

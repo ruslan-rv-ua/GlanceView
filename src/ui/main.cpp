@@ -33,6 +33,10 @@ int run(HINSTANCE instance) {
         return SUCCEEDED(written) ? EXIT_SUCCESS : EXIT_FAILURE;
     }
 
+    if (!arguments.target.empty()) {
+        window.open(arguments.target);
+    }
+
     MSG message{};
     while (GetMessageW(&message, nullptr, 0, 0) > 0) {
         TranslateMessage(&message);
@@ -44,11 +48,16 @@ int run(HINSTANCE instance) {
 }  // namespace
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
+    int exitCode = EXIT_FAILURE;
     try {
-        return run(instance);
+        exitCode = run(instance);
     } catch (...) {
         MessageBoxW(nullptr, L"GlanceView has to close because of an unexpected error.",
                     L"GlanceView", MB_OK | MB_ICONERROR);
-        return EXIT_FAILURE;
     }
+    // The worker may still be decoding. A normal exit first frees data of the thread library that a
+    // running thread needs, and the process sometimes aborts. It can also hang on a lock that the
+    // thread held when it was stopped. Nothing has to be saved, so the process ends without all that.
+    TerminateProcess(GetCurrentProcess(), static_cast<UINT>(exitCode));
+    return exitCode;
 }
