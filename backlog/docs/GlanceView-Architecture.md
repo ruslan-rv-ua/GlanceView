@@ -2,7 +2,7 @@
 id: doc-2
 title: GlanceView Architecture
 created_date: '2026-12-30T19:30:44Z'
-updated_date: '2026-12-31T00:47:30Z'
+updated_date: '2026-12-31T01:04:04Z'
 labels:
   - architecture
   - spec
@@ -52,6 +52,7 @@ GlanceView/
 │       └── glanceview.ico              # app icon (v0.2)
 └── tests/                      # glanceview_tests.exe (CTest, never bundled in release exe)
     ├── test_runner.h, test_main.cpp    # minimal test registry, --run <name>
+    ├── temporary_file.h                # test file in the temporary folder, deleted after the test
     ├── test_*.cpp                      # one file per core module
     └── data/                           # EXIF orientations 1–8, corrupt JPEG, PNG with alpha, GIF with a
                                         # partial first frame, two-size icon, Cyrillic file name
@@ -107,6 +108,16 @@ After a resize the fit view is drawn from the full-resolution bitmap; nothing is
 - `WM_MOUSEWHEEL` → `wheel_accumulator`: deltas are summed to 120 units per step; the remainder is reset when the direction changes. `WM_MOUSEHWHEEL` is ignored.
 - `WM_LBUTTONDOWN` → `SetCapture` and `hold_zoom_controller.press`. `WM_LBUTTONUP`, `WM_CAPTURECHANGED`, `WM_CANCELMODE` and `WM_KILLFOCUS` end the hold; repeated end events are harmless.
 - The cursor is hidden through `WM_SETCURSOR` with `SetCursor(nullptr)`, not through the `ShowCursor` counter.
+
+### 3.5 Configuration (`decision-2`)
+`main.cpp` collects the two folders, `config` does the rest: `configCandidates` builds the paths, `loadConfig` reads the first existing file, `parseConfig` turns the text into `Config` and warnings.
+
+- `%APPDATA%` is read from the environment variable, because the shell function for it would load shell32 at startup.
+- A comment is a whole line that starts with `;` or `#`. Text after a value belongs to the value.
+- When a key is repeated, only its last line counts, even if its value is invalid.
+- Keys outside `[Viewer]` and keys of later versions are unknown keys.
+- A file that exists but cannot be read, or is larger than 64 KB, means defaults and a warning; the next path is not tried. A folder with that name is skipped.
+- `main.cpp` writes the warnings to the debug output as `<path>(<line>): <problem>: <key>`.
 
 ## 4. Loupe Geometry
 

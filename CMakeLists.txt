@@ -25,6 +25,7 @@ target_link_options(glanceview_options INTERFACE
 # Pure logic, no windows and no Direct2D (decision-3).
 add_library(glanceview_core STATIC
   src/core/command_map.cpp
+  src/core/config.cpp
   src/core/decode_worker.cpp
   src/core/folder_list.cpp
   src/core/launch_args.cpp
@@ -54,6 +55,7 @@ set_source_files_properties(src/resources/glanceview.rc PROPERTIES
 enable_testing()
 set(testSources
   tests/test_command_map.cpp
+  tests/test_config.cpp
   tests/test_decode_worker.cpp
   tests/test_folder_list.cpp
   tests/test_launch_args.cpp
